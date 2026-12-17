@@ -1,0 +1,241 @@
+.notice {
+  max-width: 680px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 15px;
+  margin: -12px 0 42px;
+}
+.notice svg {
+  margin-top: 3px;
+  color: var(--gold);
+}
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(310px, 1fr);
+  align-items: start;
+  gap: 7%;
+}
+.form fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 0;
+  gap: 20px;
+  min-width: 0;
+}
+.form fieldset + fieldset {
+  margin-top: 36px;
+}
+.form fieldset > p,
+.time {
+  grid-column: 1/-1;
+}
+.form legend {
+  width: 100%;
+  margin-bottom: 20px;
+  font: 500 30px/1.1 var(--serif);
+}
+.form legend span {
+  color: var(--gold);
+  font: 600 13px "Manrope Variable";
+  padding-right: 10px;
+  vertical-align: middle;
+}
+.form label,
+.time,
+.form p {
+  font-size: 14px;
+}
+.form select,
+.form input:not([type="radio"]) {
+  font: 500 16px "Manrope Variable";
+  background: var(--bg);
+  color: var(--ink);
+  height: 54px;
+  width: 100%;
+  min-width: 0;
+  display: block;
+  padding: 0 12px;
+  border: 1px solid #827f76;
+  border-radius: 3px;
+  margin-top: 8px;
+  scroll-margin-top: 70px;
+}
+.form input::placeholder {
+  color: #aaa69b;
+}
+.form [aria-invalid="true"] {
+  border-color: #f59e90 !important;
+}
+.form small {
+  display: block;
+  color: #ffaea2;
+  font-size: 14px;
+  margin-top: 6px;
+}
+.form aside {
+  background: var(--bg);
+  padding: clamp(24px, 3vw, 54px);
+  border: 1px solid var(--line);
+  position: sticky;
+  top: 104px;
+}
+.form dl {
+  margin: 28px 0;
+  padding-block: 22px;
+  border-block: 1px solid var(--line);
+}
+.form dl div,
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+}
+.form dl div {
+  font-size: 15px;
+}
+.form dl div + div {
+  margin-top: 16px;
+}
+.form dt {
+  color: var(--muted);
+}
+.form dd {
+  text-align: right;
+}
+.total strong {
+  font-size: 26px;
+  color: var(--gold);
+  font-weight: 550;
+}
+.form aside button {
+  margin-top: 24px;
+  width: 100%;
+  gap: 16px;
+  padding: 0 10px;
+}
+.form aside p {
+  margin-top: 18px;
+  color: var(--gold);
+}
+.form aside svg {
+  vertical-align: middle;
+}
+.shortcuts {
+  display: flex;
+  gap: 16px;
+  align-self: start;
+  margin-top: 31px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.shortcuts button {
+  height: 54px;
+  border-bottom: 1px solid var(--line);
+}
+.shortcuts button[aria-pressed="true"] {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.times {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.time p {
+  margin-top: 8px;
+}
+.times label {
+  position: relative;
+  cursor: pointer;
+}
+.times input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.times span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border: 1px solid #837e73;
+  border-radius: 3px;
+  transition: 0.2s;
+}
+.times label:hover span,
+.times input:focus-visible + span {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.times input:focus-visible + span {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.times input:checked + span {
+  background: var(--gold);
+  color: var(--bg);
+  font-weight: 700;
+}
+@media (max-height: 700px) {
+  .form aside {
+    position: static;
+  }
+}
+@media (max-width: 1024px) {
+  .form {
+    gap: 4%;
+  }
+  .form fieldset {
+    gap: 16px;
+  }
+  .times {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .form {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .form aside {
+    position: static;
+  }
+}
+@media (max-width: 560px) {
+  .form fieldset {
+    grid-template-columns: 1fr;
+  }
+  .shortcuts {
+    margin-top: 0;
+  }
+  .shortcuts button {
+    height: 44px;
+  }
+  .form dl div {
+    font-size: 14px;
+  }
+  .form legend {
+    font-size: 27px;
+  }
+  .form aside {
+    padding: 18px;
+  }
+  .form dl div {
+    gap: 10px;
+  }
+  .notice {
+    margin: 0 0 32px;
+  }
+  .form select,
+  .form input:not([type="radio"]) {
+    appearance: none;
+  }
+  .form select {
+    appearance: auto;
+  }
+}

@@ -1,0 +1,345 @@
+.backdrop {
+  position: absolute;
+  inset: 0 calc((100% - 100vw) / 2);
+  z-index: -1;
+  background: #0b0b09;
+}
+.backdrop img {
+  left: 10% !important;
+  width: 90% !important;
+  object-position: 50% 46%;
+  filter: saturate(0.55) sepia(0.24);
+  opacity: 0;
+  transition: opacity 0.55s;
+}
+.backdrop img[data-slide="shave"] {
+  object-position: center top;
+  left: 20% !important;
+}
+.backdrop img.active {
+  opacity: 1;
+}
+.backdrop:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #0b0b09 10%,
+      #0b0b09eb 23%,
+      #0b0b09ad 41%,
+      transparent 67%
+    ),
+    linear-gradient(
+      0deg,
+      #080806e6,
+      transparent 28%,
+      transparent 69%,
+      #08080599
+    );
+}
+.switcher {
+  position: absolute;
+  right: 0;
+  bottom: 32px;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.controls i {
+  height: 1px;
+  width: 104px;
+  background: #ffffff4d;
+}
+.controls i:after {
+  display: block;
+  content: "";
+  height: 100%;
+  width: calc(100% * var(--progress));
+  background: var(--gold);
+  transition: width 0.4s;
+}
+.controls span + i + span {
+  color: #b4afa7;
+  margin-right: 18px;
+}
+.controls button,
+.close,
+.drawer button,
+.menu {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid #ffffff66;
+  display: grid;
+  place-items: center;
+}
+.controls button:hover,
+.close:hover {
+  border-color: var(--gold);
+}
+.controls svg {
+  width: 21px;
+  stroke-width: 1.35;
+}
+.menu {
+  display: none;
+  border: none;
+}
+.drawer,
+.viewer {
+  margin: auto;
+  border: 0;
+  background: #11110f;
+  color: var(--ink);
+}
+.drawer::backdrop,
+.viewer::backdrop {
+  background: #000d;
+}
+
+.drawer {
+  margin: 0 0 0 auto;
+  max-height: 100dvh;
+  height: 100dvh;
+  width: min(460px, 100%);
+  max-width: 100%;
+  padding: 18px 7vw 32px;
+}
+.drawer[open] {
+  animation: open 0.35s var(--ease);
+}
+@keyframes open {
+  from {
+    transform: translateX(100%);
+  }
+}
+.menuTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  margin-bottom: 26px;
+}
+.drawer a {
+  display: block;
+  border-top: 1px solid var(--line);
+  font: 500 clamp(26px, 4.2dvh, 38px)/1.6 var(--serif);
+  padding: 4px 0;
+}
+.drawer a:last-of-type {
+  color: var(--gold);
+}
+.drawer p {
+  margin-top: 24px;
+  font-size: 14px;
+}
+.filter {
+  display: flex;
+  gap: 26px;
+}
+.filter button {
+  height: 44px;
+  color: var(--muted);
+  font-size: 15px;
+  border-bottom: 1px solid transparent;
+}
+.filter button:is([aria-pressed="true"], :hover) {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: clamp(12px, 1.3vw, 24px);
+}
+.grid button {
+  position: relative;
+  grid-column: span 4;
+  overflow: hidden;
+  aspect-ratio: 4/5;
+  background: #161411;
+  isolation: isolate;
+}
+.grid .wide {
+  grid-column: span 6;
+  aspect-ratio: auto;
+}
+.grid img,
+.viewer img {
+  filter: saturate(0.49) sepia(0.24) contrast(1.09) brightness(0.91);
+}
+.grid img {
+  transition: transform 0.65s cubic-bezier(0.22, 0.62, 0.34, 1);
+}
+.grid button:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 55%, #090704b8);
+  opacity: 0.55;
+  transition: opacity 0.35s;
+}
+.grid span,
+.grid svg {
+  position: absolute;
+  z-index: 1;
+  bottom: clamp(12px, 1.6vw, 28px);
+}
+.grid span {
+  left: 7%;
+  font: 500 clamp(20px, 1.8vw, 32px)/1 var(--serif);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: 0.35s;
+  max-width: 70%;
+  text-align: left;
+}
+.grid svg {
+  width: 19px;
+  height: 19px;
+  right: clamp(12px, 1.6vw, 28px);
+  stroke-width: 1.5;
+  color: var(--ink);
+  filter: drop-shadow(0 1px 3px #000);
+}
+.grid button:is(:hover, :focus-visible) img {
+  transform: scale(1.045);
+}
+.grid button:is(:hover, :focus-visible) span,
+.grid button:is(:hover, :focus-visible):after {
+  opacity: 1;
+  transform: none;
+}
+.viewer p {
+  font: 500 26px/1.1 var(--serif);
+  color: var(--ink);
+  text-align: center;
+  margin-top: 12px;
+}
+.viewer {
+  background: transparent;
+  overflow: visible;
+}
+.viewer > div:first-of-type {
+  position: relative;
+  width: 90vw;
+  height: min(72dvh, calc(100dvh - 180px));
+  touch-action: pan-y pinch-zoom;
+}
+.viewer img {
+  animation: reveal 0.25s ease;
+  object-fit: contain;
+}
+.viewer .controls {
+  justify-content: center;
+  margin-top: 16px;
+}
+.close {
+  margin: 0 0 8px auto;
+}
+@media (max-width: 1080px) {
+  .menu {
+    display: grid;
+    width: 44px;
+  }
+  .controls i {
+    width: 60px;
+  }
+}
+@media (max-width: 760px) {
+  .backdrop img,
+  .backdrop img[data-slide="shave"] {
+    width: 100% !important;
+    height: 64% !important;
+    left: 0 !important;
+    object-position: 50% 47%;
+  }
+  .backdrop img[data-slide="shave"] {
+    object-position: center top;
+  }
+  .backdrop:after {
+    background: linear-gradient(
+      #080807b3,
+      transparent 26%,
+      #0b0b0980 39%,
+      #0b0b09 64%
+    );
+  }
+  .switcher {
+    bottom: 25px;
+  }
+  .filter {
+    margin-top: 16px;
+  }
+  .controls {
+    gap: 9px;
+  }
+  .controls i {
+    width: 44px;
+  }
+  .controls span + i + span {
+    margin-right: 0;
+  }
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 8px;
+  }
+  .grid button {
+    grid-column: span 1;
+  }
+  .grid .wide {
+    grid-column: span 2;
+    aspect-ratio: 3/2;
+  }
+  .grid span {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .switcher :is(i, span) {
+    display: none;
+  }
+  .switcher {
+    bottom: 28px;
+  }
+  .controls button {
+    width: 44px;
+    height: 44px;
+  }
+}
+.backdrop:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(#080706b8, transparent 19%);
+}
+@keyframes reveal {
+  from {
+    opacity: 0.5;
+    transform: translateY(6px);
+  }
+}
+.grid[data-filtered="true"] button {
+  animation: reveal 0.35s ease;
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .backdrop img {
+    left: 16% !important;
+  }
+  .backdrop:after {
+    background:
+      linear-gradient(90deg, #0b0b09 16%, #0b0b09ba 44%, transparent 73%),
+      linear-gradient(0deg, #080806e6, transparent 37%);
+  }
+}
