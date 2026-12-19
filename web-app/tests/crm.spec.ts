@@ -1,0 +1,206 @@
+import { test, expect, type Page } from "@playwright/test"
+import { businessDate, addDays, type Data } from "../shared/model.ts"
+
+const dialog = (p: Page) => p.getByRole("dialog").last()
+const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true }).last()
+const submit = async (p: Page) => dialog(p).locator('button[type="submit"]').click()
+const state = async (p: Page): Promise<Data> => (await p.request.get("/api/data")).json()
+const phone = "+7 (000) 555-60-50"
+async function customer(p: Page, name: string) {
+  await dialog(p).getByLabel("Имя и фамилия").fill(name)
+  await dialog(p).getByLabel("Телефон").fill(phone)
+  await dialog(p).getByLabel("Заметки").fill("Тестовая заметка")
+  await submit(p)
+}
+
+test("Client CRUD, notes, phone lookup, global search and deletion confirmation", async ({ page }) => {
+  await page.goto("/#clients")
+  await button(page, "Добавить клиента").click()
+  await customer(page, "Автотест Клиент")
+  await expect(dialog(page)).toHaveCount(0)
+  await page.reload()
+  await page.getByPlaceholder("Поиск по имени или телефону").fill("5556050")
+  await page.getByText("Автотест Клиент").click()
+  await expect(dialog(page)).toContainText("Тестовая заметка")
+  await button(page, "Изменить").click()
+  await dialog(page).getByLabel("Имя и фамилия").fill("Клиент Изменён")
+  await submit(page)
+  await expect(dialog(page)).toContainText("Клиент Изменён")
+  await button(page, "Закрыть").click()
+  await page.keyboard.press("Control+k")
+  await dialog(page).getByPlaceholder("Имя, телефон или услуга").fill("Изменён")
+  await dialog(page).getByText("Клиент Изменён").click()
+  await button(page, "Удалить клиента").click()
+  await button(page, "Назад").click()
+  await expect(dialog(page)).toContainText("Клиент Изменён")
+  await button(page, "Удалить клиента").click()
+  await submit(page)
+  await expect(page.getByText("Совпадений нет")).toBeVisible()
+})
+
+test("Day/week calendar, booking creation with a new client, edit, conflict and cancellation", async ({
+  page,
+}) => {
+  await page.goto("/#calendar")
+  const d = addDays(businessDate(), 21)
+  await page.getByLabel("Перейти к дате").fill(d)
+  await button(page, "Неделя").click()
+  await expect(page.locator(".calendar-column")).toHaveCount(7)
+  const dateLabel = await page.locator(".date-nav").innerText()
+  await button(page, "Следующая дата").click()
+  await expect(page.locator(".date-nav")).not.toHaveText(dateLabel)
+  await button(page, "Предыдущая дата").click()
+  await button(page, "День").click()
+  await page.getByLabel("Сотрудник", { exact: true }).selectOption("0")
+  await page.locator('.slot button[aria-label$="10:00"]').first().click()
+  const form = dialog(page)
+  await expect(form.locator('input[type="date"]')).toHaveValue(d)
+  await expect(form.locator('input[type="time"]')).toHaveValue("10:00")
+  const employee = await form.getByLabel("Сотрудник").inputValue()
+  await form.getByLabel("Услуга").selectOption({ label: "Мужская стрижка" })
+  await button(page, "Новый клиент").click()
+  await customer(page, "Занятый Клиент")
+  await expect(form.locator(".picked")).toContainText("Занятый Клиент")
+  await submit(page)
+  await expect(page.locator(".visit")).toHaveCount(1)
+  await page.locator(".visit").click()
+  await form.locator('input[type="time"]').fill("11:00")
+  await form.getByLabel("Статус").selectOption("pending")
+  await submit(page)
+  await expect(page.locator(".visit.pending")).toContainText("11:00")
+  await button(page, "Новая запись").click()
+  await form.getByPlaceholder("Найти по имени или телефону").fill("Занятый")
+  await form.getByText("Занятый Клиент").click()
+  await form.getByLabel("Услуга").selectOption({ label: "Мужская стрижка" })
+  await form.getByLabel("Сотрудник").selectOption(employee)
+  await form.locator('input[type="time"]').fill("11:30")
+  await submit(page)
+  await expect(form.getByRole("alert")).toContainText("Сотрудник занят")
+  await form.locator(".suggestions button").first().click()
+  await expect(form.locator(".warning")).toHaveCount(0)
+  await button(page, "Назад").click()
+  await page.locator(".visit").click()
+  await button(page, "Отменить запись").click()
+  await submit(page)
+  await expect(page.locator(".visit")).toHaveCount(0)
+  await page.getByRole("link", { name: "Записи", exact: true }).click()
+  await page.getByPlaceholder("Клиент, телефон или услуга").fill("Занятый")
+  await page.getByLabel("Статус", { exact: true }).selectOption("cancelled")
+  await expect(page.locator("button.booking-row")).toHaveCount(1)
+})
+
+test("Services, team, hours and persisted settings", async ({ page }) => {
+  await page.goto("/#services")
+  const form = dialog(page)
+  await button(page, "Добавить услугу").click()
+  await form.getByLabel("Название").fill("Демо услуга")
+  await form.getByLabel("Стоимость").fill("500")
+  await form.getByLabel("Длительность").fill("45")
+  await submit(page)
+  await page.getByText("Демо услуга").click()
+  await form.getByLabel("Доступна для записи").uncheck()
+  await submit(page)
+  await expect(page.locator(".catalog-item").filter({ hasText: "Демо услуга" })).toContainText(
+    "Отключена",
+  )
+  await page.getByRole("link", { name: "Сотрудники" }).click()
+  await button(page, "Добавить сотрудника").click()
+  await form.getByLabel("Имя и фамилия").fill("Тест Мастер")
+  await form.getByLabel("Телефон").fill("+7 (000) 121-12-12")
+  await form.getByLabel("Должность").fill("Барбер")
+  await form.getByLabel("Мужская стрижка").check()
+  await form.getByLabel("Начало работы").fill("10:00")
+  await button(page, "Вт").click()
+  await submit(page)
+  await page.getByText("Тест Мастер").click()
+  await expect(form.getByLabel("Начало работы")).toHaveValue("10:00")
+  await form.getByLabel("Должность").fill("Топ-барбер")
+  await submit(page)
+  await page.getByRole("link", { name: "Настройки" }).click()
+  await page.getByLabel("Название организации").fill("Тестовая студия")
+  await page.getByLabel("Шаг сетки").selectOption("15")
+  await page.getByLabel("Вид по умолчанию").selectOption("week")
+  await page.getByLabel("Компактные таблицы").check()
+  await button(page, "Сохранить настройки").click()
+  await expect(page.locator("header")).toContainText("Тестовая студия")
+  await page.reload()
+  await page.getByRole("link", { name: "Календарь" }).click()
+  await expect(page.locator(".calendar-column")).toHaveCount(7)
+  await expect(page.locator(".hours div")).toHaveCount(48)
+})
+
+test("Period picker and analytics totals match stored visits", async ({ page }) => {
+  await page.goto("/")
+  await button(page, "За 30 дней").click()
+  await button(page, "За 7 дней").click()
+  await button(page, "Динамика выручки").click()
+  await button(page, "Активность записей").click()
+  await page.getByLabel("Интервал графика").selectOption("7")
+  await page.getByRole("link", { name: "Аналитика" }).click()
+  const today = businessDate()
+  const { bookings } = await state(page)
+  const done = bookings.filter(
+    (b) => b.status === "completed" && b.date >= addDays(today, -6) && b.date <= today,
+  )
+  const total = done.reduce((sum, b) => sum + b.price, 0)
+  const values = (await page.locator(".metric strong").allTextContents()).map((s) =>
+    Number(s.replace(/\D/g, "")),
+  )
+  expect(values.slice(0, 3)).toEqual([total, done.length, Math.round(total / done.length)])
+  await button(page, "За 7 дней").click()
+  await page.locator('input[name="from"]').fill(today)
+  await page.locator('input[name="to"]').fill(today)
+  await button(page, "Применить").click()
+  await expect(button(page, "Сегодня")).toBeVisible()
+})
+
+test("Demo reset and reseed only in the isolated test database", async ({ page }) => {
+  await page.goto("/#settings")
+  await button(page, "Демоданные").click()
+  await button(page, "Очистить демобазу").click()
+  await submit(page)
+  await expect(dialog(page)).toHaveCount(0)
+  expect((await state(page)).clients).toHaveLength(0)
+  await page.getByRole("link", { name: "Обзор" }).click()
+  await expect(page.locator(".recent")).toContainText("Записи не найдены")
+  await page.locator(".demo").click()
+  await button(page, "Заполнить заново").click()
+  await submit(page)
+  await expect(page.locator(".recent .booking-row").first()).toBeVisible()
+  expect((await state(page)).clients).toHaveLength(186)
+})
+
+for (const width of [320, 390, 768, 1024, 1440]) {
+  test("Sections and responsive layout at " + width, async ({ page }) => {
+    const errors: string[] = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    await page.setViewportSize({ width, height: 820 })
+    for (const section of [
+      "dashboard",
+      "bookings",
+      "clients",
+      "services",
+      "employees",
+      "calendar",
+      "analytics",
+      "settings",
+    ]) {
+      await page.goto("/#" + section)
+      await expect(page.locator("main h1")).toBeVisible()
+      await expect(page.locator("nav a[aria-current]")).toHaveAttribute("href", "#" + section)
+      await page.evaluate(() => document.fonts.ready)
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        section,
+      ).toBeLessThanOrEqual(width)
+    }
+    if (width <= 768) {
+      await button(page, "Открыть меню").click()
+      await page.getByRole("link", { name: "Обзор" }).click()
+      await button(page, "Новая запись").click()
+      await expect(dialog(page)).toBeVisible()
+      expect(await dialog(page).evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+    }
+    expect(errors).toEqual([])
+  })
+}
