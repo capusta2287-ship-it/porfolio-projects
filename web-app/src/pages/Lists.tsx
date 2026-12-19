@@ -1,7 +1,8 @@
 import { useState } from "react"
-import { ChevronRight, Pencil, Plus, Scissors, UserPlus, Clock3, ArrowUpDown } from "lucide-react"
+import { ChevronRight, Pencil, Plus, UserPlus, Clock3, ArrowUpDown } from "lucide-react"
 import { useCRM, matches, dateTime, shortDate, money, emptyText } from "../lib"
-import { statusNames, digits, type Booking, days } from "../../shared/model"
+import { statusNames, businessDate, addDays, digits, type Booking, days } from "../../shared/model"
+import { ServicePrint } from "../components/Identity"
 import { totals } from "../../shared/stats"
 import { Avatar, StatusTag, Empty, Heading, SearchBox, Paging } from "../components/ui"
 
@@ -70,6 +71,13 @@ export function Bookings() {
         [b.serviceName, employees.get(b.employeeId)].join(" ").toLowerCase().includes(f.q.toLowerCase()))
     )
   })
+  const today = businessDate()
+  const dates = [
+    ["Все даты", "", ""],
+    ["Сегодня", today, today],
+    ["Завтра", addDays(today, 1), addDays(today, 1)],
+    ["Ближайшие 7 дней", today, addDays(today, 6)],
+  ]
   if (sort !== "added")
     rows.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) * (sort === "asc" ? 1 : -1))
   const current = Math.min(page, Math.max(0, Math.ceil(rows.length / 12) - 1))
@@ -81,6 +89,20 @@ export function Bookings() {
           Новая запись
         </button>
       </Heading>
+      <div className="date-tabs">
+        {dates.map(([label, from, to]) => (
+          <button
+            key={label}
+            aria-pressed={from === f.from && to === f.to}
+            onClick={() => {
+              set({ ...f, from, to })
+              show(0)
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <section className="card list">
         <div className="filters">
           <SearchBox
@@ -176,7 +198,20 @@ export function Clients() {
   const [q, set] = useState(""),
     [page, show] = useState(0),
     [sorted, sort] = useState(false)
-  const rows = data.clients.filter((c) => matches(c, q))
+  const [segment, choose] = useState(0)
+  const visits = new Map<number, Booking[]>()
+  for (const b of data.bookings) {
+    if (b.clientId === null || b.status !== "completed") continue
+    const list = visits.get(b.clientId) ?? []
+    list.push(b)
+    visits.set(b.clientId, list)
+  }
+  const filters = [
+    { label: "Все клиенты", check: () => true },
+    { label: "Без визитов", check: (id: number) => !visits.has(id) },
+    { label: "Повторные", check: (id: number) => (visits.get(id)?.length ?? 0) > 1 },
+  ]
+  const rows = data.clients.filter((c) => matches(c, q) && filters[segment].check(c.id))
   if (sorted) rows.sort((a, b) => a.name.localeCompare(b.name, "ru"))
   const current = Math.min(page, Math.max(0, Math.ceil(rows.length / 12) - 1))
   return (
@@ -187,7 +222,7 @@ export function Clients() {
           Добавить клиента
         </button>
       </Heading>
-      <section className="card list">
+      <section className="card list directory">
         <div className="filters">
           <SearchBox
             value={q}
@@ -208,6 +243,20 @@ export function Clients() {
             {sorted ? "По имени" : "Сначала новые"}
           </button>
         </div>
+        <div className="directory-tabs">
+          {filters.map(({ label, check }, i) => (
+            <button
+              key={label}
+              aria-pressed={segment === i}
+              onClick={() => {
+                choose(i)
+                show(0)
+              }}
+            >
+              {label} <small>{data.clients.filter((c) => check(c.id)).length}</small>
+            </button>
+          ))}
+        </div>
         <div className="client-row row-head">
           <span>Клиент</span>
           <span>Телефон</span>
@@ -216,7 +265,7 @@ export function Clients() {
           <span>Сумма</span>
         </div>
         {rows.slice(current * 12, current * 12 + 12).map((c) => {
-          const history = data.bookings.filter((b) => b.clientId === c.id && b.status === "completed")
+          const history = visits.get(c.id) ?? []
           const last = history
             .map((b) => b.date)
             .sort()
@@ -228,14 +277,23 @@ export function Clients() {
                 <b>{c.name}</b>
               </span>
               <span>{c.phone}</span>
-              <span>{history.length}</span>
+              <span className="visit-count">
+                {history.length}
+                <span aria-hidden>
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <i key={i} className={history.length > i ? "lit" : ""} />
+                  ))}
+                </span>
+              </span>
               <span>{last ? shortDate(last, true) : "—"}</span>
               <b>{money(totals(history).revenue)}</b>
               <ChevronRight size={17} />
             </button>
           )
         })}
-        {!rows.length && <Empty>{digits(q) || q ? "Совпадений нет" : "Добавьте первого клиента"}</Empty>}
+        {!rows.length && (
+          <Empty>{digits(q) || q || segment ? "Совпадений нет" : "Добавьте первого клиента"}</Empty>
+        )}
         <Paging total={rows.length} page={current} set={show} />
       </section>
     </>
@@ -256,32 +314,33 @@ export function Services() {
           Добавить услугу
         </button>
       </Heading>
-      <SearchBox value={q} onChange={set} placeholder="Поиск услуг" />
-      <div className="catalog">
+      <div className="section-head catalog-tools">
+        <SearchBox value={q} onChange={set} placeholder="Поиск услуг" />
+        <span>Прайс-лист / {items.length}</span>
+      </div>
+      <div className="catalog price-list">
         {items.map((s) => (
           <button
             key={s.id}
-            className="card padded catalog-item"
+            className="catalog-item card service"
             onClick={() => open({ kind: "service", item: s })}
           >
-            <div className="section-head">
-              <span className="tile violet">
-                <Scissors size={20} />
-              </span>
-              <span className={"status " + (s.active ? "completed" : "off")}>
+            <ServicePrint name={s.name} />
+            <div className="service-copy">
+              <h2>{s.name}</h2>
+              <p>{s.description || "Без описания"}</p>
+            </div>
+            <Pencil size={16} />
+            <div className="price-foot">
+              <span className={"status " + (s.active ? "confirmed" : "off")}>
                 <i />
                 {s.active ? "Активна" : "Отключена"}
               </span>
-              <Pencil size={16} />
-            </div>
-            <h2>{s.name}</h2>
-            <p>{s.description || "Без описания"}</p>
-            <div className="section-head">
-              <strong>{money(s.price)}</strong>
               <span className="inline">
                 <Clock3 size={15} />
                 {s.duration} мин
               </span>
+              <strong>{money(s.price)}</strong>
             </div>
           </button>
         ))}
@@ -300,46 +359,63 @@ export function Employees() {
           Добавить сотрудника
         </button>
       </Heading>
-      <div className="catalog">
-        {data.employees.map((e) => {
+      <div className="catalog team">
+        {data.employees.map((e, i) => {
           const stats = totals(data.bookings.filter((b) => b.employeeId === e.id))
           return (
             <button
               key={e.id}
-              className="card padded catalog-item"
+              className="card catalog-item member"
               onClick={() => open({ kind: "employee", item: e })}
             >
-              <div className="person">
+              <div className={"monogram tint-" + (i % 4)} aria-hidden="true">
+                <svg viewBox="0 0 120 300" preserveAspectRatio="xMidYMid slice">
+                  {Array.from({ length: 24 }, (_, j) => (
+                    <ellipse
+                      key={j}
+                      rx="65"
+                      ry="131"
+                      cx="60"
+                      cy="161"
+                      transform={"rotate(" + (i * 18 + j * 4.5) + " 95 161)"}
+                    />
+                  ))}
+                </svg>
                 <Avatar name={e.name} />
-                <div>
+                <span>№ {String(i + 1).padStart(2, "0")}</span>
+              </div>
+              <div className="dossier">
+                <div className="section-head">
                   <h2>{e.name}</h2>
-                  <p>{e.role}</p>
+                  <Pencil size={16} />
                 </div>
-                <Pencil size={16} />
-              </div>
-              <div>
-                {e.phone}
-                <p>{e.email}</p>
-              </div>
-              <div className="weekdays">
-                {days.map((d, i) => (
-                  <span className={e.days.includes(i) ? "selected" : ""} key={d}>
-                    {d}
+                <p>{e.role}</p>
+                <div className="contacts">
+                  {e.phone}
+                  {e.email && <p>{e.email}</p>}
+                </div>
+                <div className="section-head">
+                  <span className="inline">
+                    <Clock3 size={15} />
+                    {e.open} – {e.close}
                   </span>
-                ))}
-              </div>
-              <div className="section-head">
-                <span className="inline">
-                  <Clock3 size={15} />
-                  {e.open} – {e.close}
-                </span>
-                <span>{e.services.length} услуг</span>
-              </div>
-              <div className="section-head">
-                <span>
-                  Визиты <b>{stats.done}</b>
-                </span>
-                <strong>{money(stats.revenue)}</strong>
+                  <span>Услуги · {e.services.length}</span>
+                </div>
+                <div className="weekdays">
+                  {days.map((d, i) => (
+                    <span className={e.days.includes(i) ? "selected" : ""} key={d}>
+                      {d}
+                    </span>
+                  ))}
+                </div>
+                <div className="member-stats">
+                  <span>
+                    Визиты<b>{stats.done}</b>
+                  </span>
+                  <span>
+                    Выручка<b>{money(stats.revenue)}</b>
+                  </span>
+                </div>
               </div>
             </button>
           )

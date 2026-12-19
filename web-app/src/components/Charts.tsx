@@ -1,28 +1,25 @@
-import { useId, useLayoutEffect, useRef, useState } from "react"
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  CalendarCheck2,
-  ChevronDown,
-  UsersRound,
-  UserRoundPlus,
-  Wallet,
-  ChartNoAxesCombined,
-  CheckCheck,
-} from "lucide-react"
+import { type PointerEvent, useId, useMemo, useLayoutEffect, useRef, useState } from "react"
+import { ChevronDown, ArrowUpRight } from "lucide-react"
+import { Delta, Figure } from "./Revenue"
 import { series, summary, previous } from "../../shared/stats"
-import { dayCount, statusNames, type Status } from "../../shared/model"
+import { dayCount, type Status } from "../../shared/model"
 import { money, number, shortDate, useCRM } from "../lib"
 import { Popover } from "./ui"
 
 type Point = [number, number]
+const slope = (a: number, b: number) => (a * b <= 0 ? 0 : (2 * a * b) / (a + b))
 function curve(points: Point[]) {
   return points
     .map(([x, y], i) => {
       if (i === 0) return "M" + x + "," + y
       const [px, py] = points[i - 1]
-      const dx = (x - px) * 0.43
-      return "C" + [px + dx, py, x - dx, y, x, y].join(",")
+      const dx = (x - px) / 3
+      // Limit tangents at local extrema so the curve never overshoots a sample.
+
+      const delta = y - py
+      const start = slope(py - (points[i - 2]?.[1] ?? py), delta)
+      const finish = slope(delta, (points[i + 1]?.[1] ?? y) - y)
+      return "C" + [px + dx, py + start / 3, x - dx, y - finish / 3, x, y].join(",")
     })
     .join(" ")
 }
@@ -55,54 +52,94 @@ function Spark({ values }: { values: number[] }) {
     </svg>
   )
 }
-export function Metrics({ finance = false }: { finance?: boolean }) {
+export function Metrics() {
   const { data, period } = useCRM()
   const now = summary(data, period),
     before = summary(data, previous(period))
   const steps = series(data, period, Math.ceil(dayCount(period) / 14))
-  const cards = finance
-    ? ([
-        ["revenue", "Выручка", Wallet, "violet"],
-        ["done", "Выполнено услуг", CheckCheck, "blue"],
-        ["average", "Средний чек", ChartNoAxesCombined, "mint"],
-        ["cancelled", "Отмены", CalendarCheck2, "orange"],
-      ] as const)
-    : ([
-        ["revenue", "Выручка", Wallet, "violet"],
-        ["count", "Записи", CalendarCheck2, "blue"],
-        ["clients", "Всего клиентов", UsersRound, "mint"],
-        ["fresh", "Новые клиенты", UserRoundPlus, "orange"],
-      ] as const)
+  const cards = [
+    ["revenue", "Выручка"],
+    ["done", "Выполнено услуг"],
+    ["average", "Средний чек"],
+    ["cancelled", "Отмены"],
+  ] as const
   return (
-    <div className="metrics">
-      {cards.map(([key, title, Icon, tone]) => {
-        const diff = before[key] ? ((now[key] - before[key]) / before[key]) * 100 : null
-        const good = (diff ?? 0) * (key === "cancelled" ? -1 : 1) >= 0
-        const values = steps.map((s) => s[key])
-        return (
-          <article key={key} className={"card metric " + tone}>
-            <div className="metric-name">
-              <span className="tile">
-                <Icon size={19} />
-              </span>
-              {title}
-            </div>
-            <strong>
-              {key === "revenue" || key === "average" ? money(now[key]) : number(now[key])}
-            </strong>
-            <div className="delta-row" title={"За предыдущий период — " + number(before[key])}>
-              <span className={"change " + (!diff ? "neutral" : good ? "up" : "down")}>
-                {!!diff && (diff > 0 ? <ArrowUpRight /> : <ArrowDownRight />)}
-                {diff === null
-                  ? "—"
-                  : Math.abs(diff).toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + "%"}
-              </span>
-            </div>
-            {values.length > 1 && <Spark values={values} />}
-          </article>
-        )
-      })}
+    <div className="card finance-metrics">
+      {cards.map(([key, title]) => (
+        <article key={key} className={"metric metric-" + key}>
+          <span>{title}</span>
+          <Figure currency={key === "average" || key === "revenue"} value={now[key]} />
+          <div>
+            <Delta value={now[key]} prior={before[key]} inverse={key === "cancelled"} />
+            {steps.length > 1 && <Spark values={steps.map((s) => s[key])} />}
+          </div>
+        </article>
+      ))}
     </div>
+  )
+}
+function Column({
+  x,
+  y,
+  base,
+  width,
+  active,
+}: {
+  x: number
+  y: number
+  base: number
+  width: number
+  active: boolean
+}) {
+  const depth = Math.min(5, width * 0.32)
+  if (y >= base) return null
+  const shift = depth * 0.76
+  const left = x - width / 2,
+    right = x + width / 2
+  return (
+    <g className={"column" + (active ? " hot" : "")}>
+      <rect x={left} y={y} width={width} height={base - y} fill="var(--front)" />
+      <path
+        d={
+          "M" +
+          left +
+          " " +
+          y +
+          "l" +
+          depth +
+          " " +
+          -shift +
+          "h" +
+          width +
+          "l" +
+          -depth +
+          " " +
+          shift +
+          "Z"
+        }
+        fill="var(--top)"
+      />
+      <path
+        d={
+          "M" +
+          right +
+          " " +
+          y +
+          "l" +
+          depth +
+          " " +
+          -shift +
+          "V" +
+          (base - shift) +
+          "l" +
+          -depth +
+          " " +
+          shift +
+          "Z"
+        }
+        fill="var(--edge)"
+      />
+    </g>
   )
 }
 function niceMax(value: number) {
@@ -113,53 +150,89 @@ function niceMax(value: number) {
 function Plot({ metric, step }: { metric: "count" | "revenue"; step: number }) {
   const { data, period } = useCRM()
   const ref = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(600)
+  const [{ width, height }, resize] = useState({ width: 600, height: 230 })
   const [hover, setHover] = useState<number | null>(null)
   useLayoutEffect(() => {
-    const observer = new ResizeObserver(([e]) => setWidth(Math.floor(e.contentRect.width)))
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      resize({
+        width: Math.max(160, Math.floor(contentRect.width)),
+        height: Math.max(120, Math.floor(contentRect.height)),
+      })
+    })
     observer.observe(ref.current!)
     return () => observer.disconnect()
   }, [])
-  const current = series(data, period, step),
-    past = series(data, previous(period), step)
+  const [current, past] = useMemo(
+    () => [series(data, period, step), series(data, previous(period), step)],
+    [data, period, step],
+  )
   const max = niceMax(Math.max(...[...current, ...past].map((s) => s[metric])))
-  const h = 184,
-    top = 12,
-    left = metric === "count" ? 29 : 54,
-    right = width - 15,
+  const columns = metric === "count"
+  const top = 24,
+    h = height - top - 30,
+    left = metric === "count" ? 43 : 54,
+    right = width - (columns ? 25 : 15),
     len = current.length
   const x = (i: number) => (len === 1 ? (left + right) / 2 : left + (i * (right - left)) / (len - 1))
   const y = (v: number) => top + h - (h * v) / max
+  const columnWidth = Math.min(36, ((right - left) / len) * 0.56)
   const points = (s: typeof current): Point[] => s.map((v, i) => [x(i), y(v[metric])])
   const labels = Math.min(len, Math.max(2, Math.floor((right - left) / 75) + 1))
   const labelSet = new Set(
     Array.from({ length: labels }, (_, i) => Math.round((i * (len - 1)) / (labels - 1 || 1))),
   )
   const tick = (v: number) =>
-    v >= 1e6 ? number(v / 1e6) + " млн" : v >= 1000 ? number(v / 1000) + " тыс." : number(v)
-  const tip = hover === null ? null : Math.min(len - 1, Math.max(0, hover))
+    v >= 1e9
+      ? number(v / 1e9) + " млрд"
+      : v >= 1e6
+        ? number(v / 1e6) + " млн"
+        : v >= 1000
+          ? number(v / 1000) + " тыс."
+          : number(v)
+  const focus = current.reduce((best, p, i) => (p[metric] > current[best][metric] ? i : best), 0)
+  const tip =
+    hover === null
+      ? len > 1 && current[focus][metric] > 0
+        ? focus
+        : null
+      : Math.min(len - 1, Math.max(0, hover))
+  function inspect(e: PointerEvent<HTMLDivElement>) {
+    const offset = e.clientX - e.currentTarget.getBoundingClientRect().left
+    setHover(Math.round(((offset - left) / (right - left)) * (len - 1)))
+  }
   const fmt = metric === "count" ? number : money
   const id = useId()
   return (
     <div
       className="plot"
-      ref={ref}
-      onPointerLeave={() => setHover(null)}
-      onPointerMove={(e) => {
-        const offset = e.clientX - e.currentTarget.getBoundingClientRect().left
-        setHover(Math.round(((offset - left) / (right - left)) * (len - 1)))
+      tabIndex={0}
+      role="group"
+      aria-label="График. Стрелки вправо и влево меняют дату."
+      onFocus={() => setHover((index) => index ?? focus)}
+      onBlur={() => setHover(null)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault()
+          setHover(Math.max(0, Math.min(len - 1, (tip ?? 0) + (e.key === "ArrowLeft" ? -1 : 1))))
+        }
       }}
+      ref={ref}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setHover(null)
+      }}
+      onPointerMove={inspect}
+      onPointerDown={inspect}
     >
       <svg
         role="img"
         aria-label="Сравнение с предыдущим периодом"
-        viewBox={"0 0 " + width + " 230"}
+        viewBox={"0 0 " + width + " " + height}
         preserveAspectRatio="none"
       >
         <defs>
           <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-            <stop stopColor="var(--primary)" stopOpacity=".22" />
-            <stop offset="1" stopColor="var(--primary)" stopOpacity=".015" />
+            <stop stopColor="var(--signal)" stopOpacity=".17" />
+            <stop offset="1" stopColor="var(--signal)" stopOpacity=".015" />
           </linearGradient>
         </defs>
         {[0, 1, 2, 3, 4].map((i) => (
@@ -169,7 +242,7 @@ function Plot({ metric, step }: { metric: "count" | "revenue"; step: number }) {
               x2={right}
               y1={y((i * max) / 4)}
               y2={y((i * max) / 4)}
-              stroke="#e8eaf2"
+              stroke="#e7e6e2"
               strokeDasharray={i ? "4 4" : ""}
             />
             <text x={left - 11} y={y((i * max) / 4) + 4} textAnchor="end">
@@ -180,7 +253,12 @@ function Plot({ metric, step }: { metric: "count" | "revenue"; step: number }) {
         {current.map(
           (s, i) =>
             labelSet.has(i) && (
-              <text key={i} x={x(i)} y={222} textAnchor={i === len - 1 && len > 1 ? "end" : "middle"}>
+              <text
+                key={i}
+                x={x(i)}
+                y={height - 6}
+                textAnchor={i === len - 1 && len > 1 ? "end" : "middle"}
+              >
                 {shortDate(s.date)}
               </text>
             ),
@@ -195,56 +273,90 @@ function Plot({ metric, step }: { metric: "count" | "revenue"; step: number }) {
                 height={h + top - y(s[metric])}
                 y={y(s[metric])}
                 rx="5"
-                fill={i ? "var(--primary)" : "#c6c1fc"}
+                fill={i ? (columns ? "var(--ink)" : "var(--signal)") : "#c4c4bf"}
               />
             ))}
           </>
         ) : (
           <>
-            <path
-              fill={"url(#" + id + ")"}
-              d={curve(points(current)) + "L" + right + " " + (h + top) + "H" + left + "Z"}
-            />
+            {columns ? (
+              current.map((item, i) => (
+                <Column
+                  key={item.date}
+                  x={x(i)}
+                  y={y(item.count)}
+                  base={y(0)}
+                  width={columnWidth}
+                  active={tip === i}
+                />
+              ))
+            ) : (
+              <path
+                fill={"url(#" + id + ")"}
+                d={curve(points(current)) + "L" + right + " " + (h + top) + "H" + left + "Z"}
+              />
+            )}
             <path
               fill="none"
               d={curve(points(past))}
-              stroke="#bdb6fa"
-              strokeWidth="2.2"
-              strokeDasharray="5 6"
+              stroke="#b6b6b0"
+              strokeWidth="1.7"
+              strokeDasharray="5 5"
               strokeLinecap="round"
             />
-            <path
-              fill="none"
-              d={curve(points(current))}
-              stroke="var(--primary)"
-              strokeWidth="3"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-            {tip !== null && (
-              <line
-                x1={x(tip)}
-                x2={x(tip)}
-                y1={top}
-                y2={top + h}
-                stroke="var(--primary)"
-                opacity=".4"
-                strokeDasharray="3 3"
-              />
+            {!columns && (
+              <>
+                <path
+                  fill="none"
+                  d={curve(points(current))}
+                  stroke="var(--signal)"
+                  className="series-line"
+                  strokeWidth="2.7"
+                  pathLength={1}
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+                {tip !== null && (
+                  <line
+                    x1={x(tip)}
+                    x2={x(tip)}
+                    y1={top}
+                    y2={top + h}
+                    stroke="var(--signal)"
+                    opacity=".4"
+                    strokeDasharray="3 3"
+                  />
+                )}
+                <circle
+                  cx={x(tip ?? len - 1)}
+                  cy={y(current[tip ?? len - 1][metric])}
+                  r={5}
+                  fill="var(--signal)"
+                  stroke="white"
+                  strokeWidth={2.5}
+                />
+              </>
             )}
-            <circle
-              cx={x(tip ?? len - 1)}
-              cy={y(current[tip ?? len - 1][metric])}
-              r={5}
-              fill="var(--primary)"
-              stroke="white"
-              strokeWidth={2}
-            />
           </>
         )}
       </svg>
-      {tip !== null && (
-        <div className="tooltip" style={{ left: Math.max(0, Math.min(width - 158, x(tip) - 76)) }}>
+      {tip !== null && hover === null && (
+        <span
+          className="peak"
+          style={{
+            left: "clamp(43px," + (x(tip) / width) * 100 + "%,100% - 43px)",
+            top: (y(current[tip][metric]) / height) * 100 + "%",
+          }}
+        >
+          {fmt(current[tip][metric])}
+        </span>
+      )}
+      {tip !== null && hover !== null && (
+        <div
+          role="status"
+          className="tooltip"
+          style={{ left: Math.max(0, Math.min(width - 170, x(tip) - 85)) }}
+        >
           {[current[tip], past[tip]].map((s) => (
             <div key={s.date}>
               <span>{shortDate(s.date)}</span>
@@ -263,7 +375,7 @@ export function Trend({ fixed }: { fixed?: "count" | "revenue" }) {
   const step = Math.max(dayCount(period) > 100 ? 7 : 1, group)
   const names = { revenue: "Динамика выручки", count: "Активность записей" }
   return (
-    <section className="card chart">
+    <section className={"card chart chart-" + mode}>
       <div className="section-head">
         {fixed ? (
           <h2>{names[mode]}</h2>
@@ -311,74 +423,85 @@ export function Trend({ fixed }: { fixed?: "count" | "revenue" }) {
         <span>Текущий период</span>
         <span>Предыдущий период</span>
       </div>
-      <Plot metric={mode} step={step} />
+      <Plot key={mode + step + period.from + period.to} metric={mode} step={step} />
     </section>
   )
 }
-export function Donut() {
-  const { data, period } = useCRM()
+
+const statusLabels = {
+  completed: "Завершены",
+  confirmed: "Подтверждены",
+  pending: "Ожидают",
+  cancelled: "Отменены",
+}
+export function StatusRail() {
+  const { data, period, go } = useCRM()
   const { count, bookings } = summary(data, period)
+  const prior = summary(data, previous(period))
   const [hover, set] = useState<Status | null>(null)
-  const items = (["completed", "confirmed", "pending", "cancelled"] as const).map((status) => ({
+  const items = (Object.keys(statusLabels) as Status[]).map((status) => ({
     status,
     n: bookings.filter((b) => b.status === status).length,
   }))
-  let offset = 0
-  const active = items.find((i) => i.status === hover)
+  const highlight = items.find((i) => i.status === hover)
   return (
-    <section className="card donut-card">
-      <h2>Статусы записей</h2>
-      <div className="donut-area">
-        <div className="donut">
-          <svg viewBox="0 0 160 160" aria-label="Распределение записей по статусам" role="img">
-            {!count && <circle cx="80" cy="80" r="67" fill="none" stroke="#f0f1f8" strokeWidth="19" />}
-            {items.map(({ status, n }) => {
-              if (!n) return null
-              const size = (100 * n) / count,
-                gap = size === 100 ? 0 : Math.min(size / 3, 0.65)
-              const start = offset
-              offset += size
-              return (
-                <circle
-                  key={status}
-                  className={status}
-                  cx="80"
-                  cy="80"
-                  r="67"
-                  fill="none"
-                  stroke="var(--dot)"
-                  strokeWidth={hover === status ? 23 : 19}
-                  transform="rotate(-90 80 80)"
-                  strokeDasharray={size - gap + " " + (100 - size + gap)}
-                  strokeDashoffset={-start - gap / 2}
-                  pathLength={100}
-                  onPointerEnter={() => set(status)}
-                  onPointerLeave={() => set(null)}
-                />
-              )
-            })}
-          </svg>
-          <div>
-            <b>{active ? number(active.n) : number(count)}</b>
-            <span>
-              {active && count ? number(Math.round((active.n / count) * 100)) + "%" : "Всего записей"}
-            </span>
-          </div>
-        </div>
-        <div className="status-list">
-          {items.map(({ status, n }) => (
-            <div
-              key={status}
-              className={status}
-              onPointerEnter={() => set(status)}
-              onPointerLeave={() => set(null)}
-            >
-              <i />
-              {status === "pending" ? "Ожидают" : statusNames[status].slice(0, -1) + "ы"}
-              <b>{number(n)}</b>
-            </div>
-          ))}
-        </div>
+    <section className="card status-card">
+      <div className="section-head">
+        <h2>Записи</h2>
+        <button
+          className="icon"
+          title="Открыть все записи"
+          aria-label="Перейти к записям"
+          onClick={() => go("bookings")}
+        >
+          <ArrowUpRight size={19} />
+        </button>
+      </div>
+      <div className="status-total">
+        <Figure value={count} />
+        <Delta value={count} prior={prior.count} />
+        {highlight && count > 0 && (
+          <span>
+            {Math.round((highlight.n / count) * 100)}% · {statusLabels[highlight.status]}
+          </span>
+        )}
+      </div>
+      <div className="rail" role="img" aria-label="Доли записей по статусам">
+        {items.map(({ status, n }) => (
+          <div
+            key={status}
+            className={status}
+            onPointerEnter={() => set(status)}
+            onPointerLeave={() => set(null)}
+            style={{
+              width: (count ? n / count : 0) * 100 + "%",
+              opacity: hover && hover !== status ? 0.28 : 1,
+            }}
+          />
+        ))}
+      </div>
+      <div className="breakdown">
+        {items.map(({ status, n }) => (
+          <button
+            type="button"
+            key={status}
+            className={status}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") set(status)
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === "mouse") set(null)
+            }}
+            onFocus={() => set(status)}
+            onBlur={() => set(null)}
+            onClick={() => set(status)}
+            title={statusLabels[status] + " · " + (count ? Math.round((n / count) * 100) : 0) + "%"}
+          >
+            <i />
+            {statusLabels[status]}
+            <b>{number(n)}</b>
+          </button>
+        ))}
       </div>
     </section>
   )

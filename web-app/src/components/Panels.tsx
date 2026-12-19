@@ -72,7 +72,7 @@ export function Panels({ panel: p }: { panel: Panel }) {
       return <Demo />
     case "events":
       return (
-        <Modal title="Последние действия" wide>
+        <Modal title="Последние действия" wide drawer>
           <Activity all />
         </Modal>
       )

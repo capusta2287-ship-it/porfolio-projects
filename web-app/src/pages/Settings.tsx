@@ -64,52 +64,72 @@ export function Settings() {
           set(result.settings)
         }}
       >
-        <div className="two-col">
-          <section className="card padded profile">
-            <h2>Организация</h2>
-            <ContactFields value={v} set={set} company />
-            <label>
-              Адрес
-              <input
-                maxLength={180}
-                value={v.address}
-                onChange={(e) => set({ ...v, address: e.target.value })}
-              />
-            </label>
-            <h3>Отображение</h3>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={v.compact}
-                onChange={(e) => set({ ...v, compact: e.target.checked })}
-              />
-              Компактные таблицы
-            </label>
+        <div className="settings-paper card">
+          <section>
+            <div>
+              <small>01</small>
+              <h2>Организация</h2>
+              <p>Название и контакты в меню студии.</p>
+            </div>
+            <div className="profile">
+              <ContactFields value={v} set={set} company />
+              <label>
+                Адрес
+                <input
+                  maxLength={180}
+                  value={v.address}
+                  onChange={(e) => set({ ...v, address: e.target.value })}
+                />
+              </label>
+            </div>
           </section>
-          <section className="card padded profile">
-            <h2>Рабочее время</h2>
-            <HoursFields value={v} set={set} />
-            <h3>Календарь</h3>
-            <label>
-              Шаг сетки
-              <select value={v.step} onChange={(e) => set({ ...v, step: +e.target.value })}>
-                {[15, 30, 60].map((s) => (
-                  <option value={s} key={s}>
-                    {s} мин
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Вид по умолчанию
-              <select
-                value={v.view}
-                onChange={(e) => set({ ...v, view: e.target.value as "day" | "week" })}
-              >
-                <option value="day">День</option>
-                <option value="week">Неделя</option>
-              </select>
-            </label>
+          <section>
+            <div>
+              <small>02</small>
+              <h2>Рабочее время</h2>
+              <p>Общий график для всех сотрудников. Личные смены задаются в профиле каждого мастера.</p>
+            </div>
+            <div className="profile">
+              <HoursFields value={v} set={set} />
+            </div>
+          </section>
+          <section>
+            <div>
+              <small>03</small>
+              <h2>Календарь и интерфейс</h2>
+              <p>Шаг расписания и плотность списков.</p>
+            </div>
+            <div className="profile">
+              <label>
+                Шаг сетки
+                <select value={v.step} onChange={(e) => set({ ...v, step: +e.target.value })}>
+                  {[15, 30, 60].map((s) => (
+                    <option value={s} key={s}>
+                      {s} мин
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Вид по умолчанию
+                <select
+                  value={v.view}
+                  onChange={(e) => set({ ...v, view: e.target.value as "day" | "week" })}
+                >
+                  <option value="day">День</option>
+                  <option value="week">Неделя</option>
+                </select>
+              </label>
+
+              <label className="check toggle">
+                <input
+                  type="checkbox"
+                  checked={v.compact}
+                  onChange={(e) => set({ ...v, compact: e.target.checked })}
+                />
+                Компактные таблицы
+              </label>
+            </div>
           </section>
         </div>
       </Form>

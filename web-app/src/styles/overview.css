@@ -1,0 +1,571 @@
+.dashboard-grid {
+  --hero-height: clamp(246px, 18.3vw, 316px);
+  --chart-height: clamp(316px, 23vw, 370px);
+  grid-template-columns: minmax(0, 1.9fr) minmax(345px, 1fr);
+}
+.day-lane {
+  height: calc(var(--hero-height) + var(--gap) + var(--chart-height));
+}
+.overview-lane,
+.day-lane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+.revenue {
+  background: #1b1b19;
+  color: #fff;
+  isolation: isolate;
+  border-radius: 21px;
+  padding: clamp(24px, 2.1vw, 38px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  height: var(--hero-height);
+}
+.sculpture {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 58%;
+  display: grid;
+  place-items: center;
+  z-index: -1;
+  background: radial-gradient(ellipse at 70% 73%, #48261799, transparent 71%);
+}
+.sculpture img {
+  width: 113%;
+  max-width: none;
+  position: absolute;
+  left: 6%;
+  top: 50%;
+  translate: 0 -47%;
+  transition: transform 0.75s var(--ease);
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 13px 10px #0005);
+}
+.income,
+.hero-stats {
+  width: fit-content;
+}
+.hero-label,
+.income > div,
+.hero-stats,
+.hero-stats > div > div,
+.status-total,
+.delta,
+.week-controls,
+.week-controls button,
+.to-calendar,
+.appointment,
+.rail,
+.breakdown button {
+  display: flex;
+  align-items: center;
+}
+.hero-label {
+  color: #ebebe6;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 510;
+  letter-spacing: -0.02em;
+}
+.hero-label svg {
+  color: #afafa8;
+}
+.hero-label:hover svg {
+  color: var(--signal);
+}
+.income strong,
+.hero-stats strong,
+.status-total strong,
+.metric strong {
+  font-family: var(--display);
+  line-height: 1.16;
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  display: block;
+  font-variant-numeric: lining-nums;
+}
+.income strong {
+  white-space: nowrap;
+  font-size: clamp(39px, 3.55vw, 68px);
+  margin: 7px 0 12px;
+}
+.income > div {
+  color: #b5b5af;
+  font-size: 12px;
+  gap: 9px;
+}
+.delta {
+  font-size: 12px;
+  letter-spacing: -0.018em;
+  font-weight: 550;
+  line-height: 1.35;
+  gap: 2px;
+  white-space: nowrap;
+  --positive: #278264;
+  --negative: #c54327;
+}
+.delta svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+.delta.up {
+  color: var(--positive);
+}
+.delta.down {
+  color: var(--negative);
+}
+
+.revenue .delta {
+  --positive: #a9e3b2;
+  --negative: #ff9378;
+}
+.income .delta,
+.status-total .delta {
+  padding: 4px 8px 4px 6px;
+  border-radius: 7px;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+.hero-stats {
+  gap: clamp(16px, 1.7vw, 32px);
+}
+.hero-stats > div + div {
+  padding-left: clamp(16px, 1.7vw, 32px);
+  border-left: 1px solid #494946;
+}
+.hero-stats > div > span {
+  display: block;
+  color: #b5b5af;
+  font-size: 12.5px;
+  margin-bottom: 4px;
+}
+.hero-stats > div > div {
+  gap: 9px;
+}
+.hero-stats .delta {
+  font-size: 11.5px;
+}
+.hero-stats strong {
+  font-size: clamp(23px, 1.8vw, 33px);
+  letter-spacing: -0.04em;
+}
+.chart {
+  height: var(--chart-height, 330px);
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--pad) - 3px);
+  padding-bottom: 18px;
+}
+.chart-name,
+.to-calendar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chart-name svg,
+.to-calendar svg {
+  color: #72726e;
+}
+.chart-name:hover svg,
+.to-calendar:hover svg {
+  color: var(--signal);
+}
+.legend {
+  gap: 20px;
+  font-size: 12px;
+  color: #686863;
+  margin: 10px 0 20px;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend span:before {
+  content: "";
+  display: inline-block;
+  width: 17px;
+  border-top: 3px solid var(--signal);
+  border-radius: 1px;
+}
+.legend span + span:before {
+  border-top: 2px dashed #aaa9a1;
+}
+.plot {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  outline-offset: 3px;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plot text {
+  font-size: 11.5px;
+  fill: #787872;
+}
+.tooltip,
+.peak {
+  position: absolute;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  pointer-events: none;
+  box-shadow: 0 3px 8px #18181512;
+}
+.tooltip {
+  top: 13%;
+  padding: 11px 13px;
+  border-radius: 11px;
+  width: min(170px, 100%);
+}
+.tooltip div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tooltip div + div {
+  color: #cacac6;
+  margin-top: 6px;
+}
+.peak {
+  transform: translate(-50%, calc(-100% - 13px));
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 580;
+  white-space: nowrap;
+}
+.peak:after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: var(--ink);
+}
+.agenda {
+  height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  padding-bottom: 12px;
+}
+.to-calendar {
+  font-family: var(--display);
+  font-size: clamp(18px, 1.35vw, 22px);
+  font-weight: 730;
+  letter-spacing: -0.035em;
+}
+.week-controls {
+  gap: 5px;
+  font-weight: 550;
+  font-size: 12px;
+}
+.week-controls button {
+  justify-content: center;
+  height: 26px;
+  min-width: 21px;
+  border-radius: 6px;
+}
+.week-controls button:hover {
+  background: #f4f4ef;
+}
+.week-controls svg {
+  width: 15px;
+  height: 15px;
+}
+.week-ribbon {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 17px 0 5px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.week-ribbon button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 8px 0 14px;
+  border-radius: 12px;
+}
+.week-ribbon button:hover {
+  background: #f4f4f1;
+}
+.week-ribbon small {
+  font-size: 11px;
+  color: #76766f;
+}
+.week-ribbon b {
+  font-size: 15px;
+  font-weight: 630;
+  line-height: 1.35;
+}
+.week-ribbon i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #c9c9c2;
+  bottom: 6px;
+}
+.week-ribbon [aria-current] i {
+  background: var(--signal);
+}
+.week-ribbon [aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.week-ribbon [aria-pressed="true"] small {
+  color: #e1e1dc;
+}
+.week-ribbon [aria-pressed="true"] i {
+  background: var(--signal);
+}
+.day-list {
+  contain: size;
+  min-height: 0;
+  flex: 1;
+  height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d8d8d1 transparent;
+  scroll-snap-type: y proximity;
+}
+.appointment {
+  width: 100%;
+  text-align: left;
+  gap: 15px;
+  height: 33.333%;
+  min-height: 57px;
+  font-size: 13px;
+  border-radius: 10px;
+  padding: 0 3px;
+  scroll-snap-align: start;
+}
+.appointment:hover {
+  background: #f9f9f6;
+}
+.appointment time {
+  font-weight: 580;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+}
+.appointment > div {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding-left: 13px;
+}
+.appointment > div:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 3px;
+  bottom: 3px;
+  width: 3px;
+  border-radius: 6px;
+  background: var(--dot);
+}
+.appointment b,
+.appointment span {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.appointment b {
+  letter-spacing: -0.015em;
+}
+.appointment span {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 1px;
+}
+.appointment svg {
+  color: #88887d;
+}
+.agenda .empty {
+  flex: 1;
+  min-height: 0;
+}
+.status-card {
+  padding-top: calc(var(--pad) - 5px);
+}
+.status-card .icon {
+  color: #686863;
+  margin-right: -5px;
+}
+.status-total {
+  margin-top: 5px;
+  gap: 11px;
+}
+.status-total strong {
+  font-size: clamp(31px, 2.45vw, 45px);
+  font-weight: 690;
+}
+.status-total > span:last-child:not(.delta) {
+  color: var(--muted);
+  margin-left: auto;
+  font-size: 11px;
+}
+.rail {
+  height: 29px;
+  overflow: hidden;
+  margin: 17px 0 18px;
+  background: #f3f3ef;
+  mask-image: repeating-linear-gradient(90deg, black 0 4px, transparent 4px 6px);
+}
+.rail > div {
+  background: var(--dot);
+  height: 100%;
+  transition:
+    width 0.5s var(--ease),
+    opacity 0.24s;
+}
+.breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+}
+.breakdown button {
+  color: #64645f;
+  font-size: 12px;
+  gap: 7px;
+  letter-spacing: -0.015em;
+}
+.breakdown button:hover {
+  color: #111;
+}
+.breakdown b {
+  margin-left: auto;
+  color: var(--ink);
+  font-weight: 630;
+  font-size: 13px;
+}
+.recent {
+  overflow: hidden;
+  padding: var(--pad) 0 6px;
+}
+.recent .section-head {
+  padding: 0 var(--pad) 17px;
+}
+.events {
+  margin-top: 17px;
+}
+.event {
+  gap: 12px;
+  padding: 13px 0;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.45;
+  position: relative;
+  isolation: isolate;
+}
+.event:not(:last-child):before {
+  content: "";
+  position: absolute;
+  top: 30px;
+  bottom: -25px;
+  left: 16px;
+  border-left: 1px dashed #d4d4cc;
+  z-index: -1;
+}
+.event .tile {
+  margin-top: 2px;
+  background: #f0f0eb;
+  box-shadow: 0 0 0 5px white;
+}
+.event-bookings .tile {
+  background: #ffeade;
+  color: #c53e10;
+}
+.event-clients .tile,
+.event-completed .tile {
+  background: #e2f1e7;
+  color: #306447;
+}
+.event-cancelled .tile {
+  background: #f5e5e2;
+  color: #b54b3e;
+}
+.event > div {
+  min-width: 0;
+  flex: 1;
+}
+.event b {
+  font-weight: 570;
+  letter-spacing: -0.01em;
+}
+.event time {
+  color: #777771;
+  font-size: 11px;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+.event div span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.activity .event div span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.activity {
+  padding-bottom: 10px;
+}
+
+.event-services .tile,
+.event-employees .tile {
+  background: #e5ebf1;
+  color: #374f67;
+}
+.hero-stats .delta.neutral {
+  color: #bbbbb5;
+}
+.income .delta.neutral,
+.metric .delta.neutral {
+  color: #bbbbb5;
+}
+.delta.neutral {
+  color: #74746e;
+}
+@media (min-width: 1001px) and (max-width: 1070px) {
+  .hero-stats > div > span {
+    font-size: 12px;
+  }
+  .hero-stats > div > div {
+    gap: 4px;
+  }
+}
+
+.income strong.large-amount {
+  font-size: clamp(25px, 2.52vw, 44px);
+}
+@media (max-width: 670px) {
+  .income strong.large-amount {
+    font-size: clamp(17px, 5vw, 25px);
+  }
+  .revenue:has(.large-amount) .sculpture {
+    mask-image: linear-gradient(to right, transparent 15%, black 78%);
+  }
+}

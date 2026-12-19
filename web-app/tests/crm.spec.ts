@@ -170,10 +170,116 @@ test("Demo reset and reseed only in the isolated test database", async ({ page }
   expect((await state(page)).clients).toHaveLength(186)
 })
 
-for (const width of [320, 390, 768, 1024, 1440]) {
+test("Agenda opens a visit and carries the chosen day into new bookings and the calendar", async ({
+  page,
+}) => {
+  await page.goto("/")
+  const agenda = page.locator(".agenda")
+  const entry = agenda.locator(".appointment").first()
+  const time = await entry.locator("time").innerText()
+  await entry.click()
+  await expect(dialog(page).locator('input[type="time"]')).toHaveValue(time)
+  await page.keyboard.press("Escape")
+  const date = addDays(businessDate(), 28)
+  for (let i = 0; i < 4; i++) await button(page, "Следующая неделя").click()
+  await agenda.getByRole("button", { name: "Добавить запись" }).click()
+  await expect(dialog(page).locator('input[type="date"]')).toHaveValue(date)
+  await page.keyboard.press("Escape")
+  await button(page, "Расписание").click()
+  await expect(page.getByLabel("Перейти к дате")).toHaveValue(date)
+  await button(page, "День").click()
+  const other = page.locator(".date-line [aria-pressed=false]").first()
+  const label = await other.locator("b").innerText()
+  await other.click()
+  await expect(page.locator(".date-line [aria-pressed=true] b")).toHaveText(label)
+  await expect(page.getByLabel("Перейти к дате")).not.toHaveValue(date)
+})
+
+test("Chart inspection, status shares and revenue from the current database", async ({ page }) => {
+  await page.goto("/")
+  await expect(page.locator(".sculpture img")).toHaveJSProperty("naturalWidth", 1000)
+  const { bookings } = await state(page)
+  const day = businessDate()
+  const rows = bookings.filter((b) => b.date >= addDays(day, -29) && b.date <= day)
+  const completed = rows.filter((b) => b.status === "completed")
+  const sum = completed.reduce((acc, b) => acc + b.price, 0)
+  expect(Number((await page.locator(".income strong").innerText()).replace(/\D/g, ""))).toBe(sum)
+  await page.locator(".breakdown .completed").click()
+  await expect(page.locator(".status-total")).toContainText(
+    Math.round((100 * completed.length) / rows.length) + "%",
+  )
+  await button(page, "Динамика выручки").click()
+  await button(page, "Активность записей").click()
+  await expect(page.locator(".column.hot")).toHaveCount(1)
+  const graph = page.locator(".plot")
+  await graph.focus()
+  await expect(graph.locator(".tooltip div")).toHaveCount(2)
+  for (let i = 0; i < 30; i++) await page.keyboard.press("ArrowRight")
+  await expect(graph.locator(".tooltip b").first()).toHaveText(
+    String(rows.filter((b) => b.date === day).length),
+  )
+  await page.keyboard.press("ArrowLeft")
+  await expect(graph.locator(".tooltip b").first()).toHaveText(
+    String(rows.filter((b) => b.date === addDays(day, -1)).length),
+  )
+  await page.locator(".hero-label").click()
+  await expect(page.locator(".page-analytics .plot")).toHaveCount(2)
+})
+
+test("Booking shortcuts, client segments and visit history drawer", async ({ page }) => {
+  await page.goto("/#bookings")
+  await button(page, "Ближайшие 7 дней").click()
+  const dates = page.locator(".filters input[type=date]")
+  await expect(dates.first()).toHaveValue(businessDate())
+  await expect(dates.last()).toHaveValue(addDays(businessDate(), 6))
+  await button(page, "Сбросить").click()
+  await expect(dates.first()).toHaveValue("")
+  await page.getByRole("link", { name: "Клиенты" }).click()
+  await page.getByRole("button", { name: /^Без визитов/ }).click()
+  await expect(page.locator("button .visit-count").first()).toHaveText("0")
+  await page.getByRole("button", { name: /^Повторные/ }).click()
+  await page.locator("button.client-row").first().click()
+  await expect(dialog(page)).toHaveClass(/drawer/)
+  await expect(dialog(page).locator(".history").nth(1)).toBeVisible()
+  await page.keyboard.press("Escape")
+  await button(page, "Уведомления").click()
+  await expect(dialog(page).locator(".event").first()).toBeVisible()
+})
+
+test("Mobile touch controls and reduced motion", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({
+    baseURL,
+    locale: "ru-RU",
+    hasTouch: true,
+    viewport: { width: 320, height: 780 },
+    reducedMotion: "reduce",
+  })
+  try {
+    await page.goto("/")
+    await expect(page.locator(".series-line")).toHaveCSS("animation-name", "none")
+    await page.locator(".plot").tap()
+    await expect(page.locator(".tooltip")).toBeVisible()
+    await page.locator(".breakdown .pending").tap()
+    await expect(page.locator(".status-total")).toContainText("Ожидают")
+    await page.locator(".period").tap()
+    await page.locator(".period-menu").getByRole("button", { name: "За 7 дней" }).tap()
+    const amount = page.locator(".income strong")
+    await expect(amount).toHaveText((await amount.getAttribute("aria-label"))!)
+    await button(page, "Демо").tap()
+    await expect(dialog(page)).toContainText("Демонстрационные данные")
+    await expect(dialog(page)).toHaveCSS("animation-name", "none")
+  } finally {
+    await page.close()
+  }
+})
+
+for (const width of [320, 360, 390, 768, 1024, 1440]) {
   test("Sections and responsive layout at " + width, async ({ page }) => {
     const errors: string[] = []
     page.on("pageerror", (error) => errors.push(error.message))
+    page.on("console", (msg) => {
+      if (msg.type() === "error" || msg.type() === "warning") errors.push(msg.text())
+    })
     await page.setViewportSize({ width, height: 820 })
     for (const section of [
       "dashboard",
@@ -188,7 +294,16 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       await page.goto("/#" + section)
       await expect(page.locator("main h1")).toBeVisible()
       await expect(page.locator("nav a[aria-current]")).toHaveAttribute("href", "#" + section)
-      await page.evaluate(() => document.fonts.ready)
+      await page.evaluate(async () => {
+        await document.fonts.ready
+        await new Promise(requestAnimationFrame)
+      })
+      expect(
+        await page
+          .locator(".heading .btn")
+          .evaluateAll((els) => els.every((el) => el.scrollWidth <= el.clientWidth + 1)),
+        section,
+      ).toBe(true)
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
         section,

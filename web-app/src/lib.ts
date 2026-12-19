@@ -25,7 +25,8 @@ export type Workspace = {
   open: (panel: Panel) => void
   close: () => void
   dismiss: () => void
-  go: (page: Page) => void
+  go: (page: Page, date?: string) => void
+  calendarDate?: string
   save: (
     path: string,
     body: unknown,

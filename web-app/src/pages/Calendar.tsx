@@ -1,9 +1,10 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
 import {
   addDays,
   asMinutes,
   businessDate,
+  businessTime,
   clock,
   dayIndex,
   days,
@@ -15,10 +16,16 @@ import { shortDate, useCRM, emptyText } from "../lib"
 import { Heading, Empty, Avatar } from "../components/ui"
 
 export function Calendar() {
-  const { data, open } = useCRM()
+  const { data, open, calendarDate } = useCRM()
   const { settings, employees } = data
-  const today = businessDate()
-  const [date, setDate] = useState(today)
+  const [now, tick] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => tick(Date.now()), 30000)
+    return () => clearInterval(timer)
+  }, [])
+  const today = businessDate(now)
+  const currentMinute = asMinutes(businessTime(now))
+  const [date, setDate] = useState(calendarDate ?? today)
   const [view, setView] = useState(settings.view)
   const [filter, choose] = useState(0)
   const week = view === "week"
@@ -31,7 +38,7 @@ export function Calendar() {
       b.status !== "cancelled" &&
       b.date >= start &&
       b.date <= end &&
-      (!filter || b.employeeId === filter),
+      ((!week && !filter) || b.employeeId === selected?.id),
   )
   const step = settings.step
   const first =
@@ -61,13 +68,16 @@ export function Calendar() {
       .filter((b) => b.date === d && b.employeeId === e.id)
       .sort((a, b) => a.time.localeCompare(b.time))
     function visit(b: Booking) {
+      const visitHeight = (b.duration * unit) / step - 2
+      const size = visitHeight < 36 ? " mini" : visitHeight < 63 ? " brief" : ""
       const c = data.clients.find((c) => c.id === b.clientId)?.name ?? emptyText
       const range = b.time + "–" + clock(asMinutes(b.time) + b.duration)
       return (
         <button
           key={b.id}
-          className={"visit " + b.status}
-          style={{ top: pixels(asMinutes(b.time)) + 1, height: (b.duration * unit) / step - 2 }}
+          className={"visit " + b.status + size}
+          style={{ top: pixels(asMinutes(b.time)) + 1, height: visitHeight }}
+          aria-label={range + " · " + c + " · " + b.serviceName}
           title={range + " · " + c + " · " + b.serviceName}
           onClick={() => open({ kind: "booking", item: b })}
         >
@@ -79,6 +89,9 @@ export function Calendar() {
     }
     return (
       <div key={d + "-" + e.id} className="calendar-column" style={{ height }}>
+        {d === today && currentMinute >= first && currentMinute < last && (
+          <div className="now-line" style={{ top: pixels(currentMinute) }} />
+        )}
         {slots.map((t) => {
           const from = Math.max(t, asMinutes(settings.open), asMinutes(e.open))
           const to = Math.min(t + step, asMinutes(settings.close), asMinutes(e.close))
@@ -126,7 +139,7 @@ export function Calendar() {
   }
   return (
     <>
-      <Heading title="Календарь" subtitle="Расписание сотрудников · МСК">
+      <Heading title="Календарь" subtitle={"Записей в расписании — " + bookings.length + " · МСК"}>
         <button
           className="btn primary"
           onClick={() =>
@@ -188,6 +201,29 @@ export function Calendar() {
             </button>
           </div>
         </div>
+        {!week && (
+          <div className="date-line">
+            {days.map((name, i) => {
+              const d = addDays(date, i - dayIndex(date))
+              const count = data.bookings.filter(
+                (b) => b.date === d && b.status !== "cancelled" && (!filter || b.employeeId === filter),
+              ).length
+              return (
+                <button
+                  key={d}
+                  disabled={d < "1900-01-01" || d > "2100-12-31"}
+                  aria-pressed={d === date}
+                  onClick={() => setDate(d)}
+                  title={shortDate(d, true) + " · Визиты: " + count}
+                >
+                  <small>{name}</small>
+                  <b>{+d.slice(8)}</b>
+                  <span>{count}</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
         <div className="cal-key">
           <span className="confirmed">
             <i />

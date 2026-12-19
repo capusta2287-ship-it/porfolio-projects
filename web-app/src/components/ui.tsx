@@ -261,10 +261,12 @@ export function Modal({
   title,
   children,
   wide = false,
+  drawer = false,
 }: {
   title: string
   children: ReactNode
   wide?: boolean
+  drawer?: boolean
 }) {
   const { close, busy } = useCRM()
   const ref = useRef<HTMLDialogElement>(null)
@@ -280,7 +282,7 @@ export function Modal({
     <dialog
       ref={ref}
       aria-label={title}
-      className={wide ? "wide" : ""}
+      className={(wide ? "wide" : "") + (drawer ? " drawer" : "")}
       onCancel={(e) => {
         e.preventDefault()
         if (!busy) close()

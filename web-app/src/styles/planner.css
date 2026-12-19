@@ -1,0 +1,254 @@
+.segmented {
+  background: #f2f2ef;
+  border-radius: 9px;
+  padding: 4px;
+}
+.segmented button {
+  padding: 7px 14px;
+  font-size: 13px;
+  border-radius: 7px;
+  color: var(--muted);
+  font-weight: 540;
+}
+.segmented .selected {
+  background: white;
+  box-shadow: 0 1px 4px #2d2b2415;
+  color: var(--primary);
+}
+.date-nav {
+  color: var(--ink);
+  font-size: 15px;
+  cursor: pointer;
+}
+.date-nav input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.date-nav:focus-within {
+  outline: 2px solid #ff9269;
+}
+.cal-key {
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 0 var(--pad) 17px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.cal-key span {
+  gap: 6px;
+}
+.free i {
+  border: 1px solid #b9b9b1;
+}
+.closed i {
+  background: #dcdcd7;
+}
+.calendar-scroll {
+  overflow: auto;
+  max-height: 72vh;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+.calendar-grid {
+  display: grid;
+  position: relative;
+}
+.cal-head,
+.hours,
+.calendar-column {
+  border-right: 1px solid var(--line);
+}
+.cal-head {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 60px;
+  font-size: 13px;
+  font-weight: 560;
+  background: #f5f5ef;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  border-block: 1px solid var(--line);
+}
+.cal-head.current,
+.cal-head:not(.corner):hover {
+  background: var(--soft);
+  color: var(--primary);
+}
+.hours,
+.corner {
+  position: sticky;
+  left: 0;
+  background: #f5f5ef;
+  font-size: 12px;
+  color: #71716c;
+  text-align: center;
+  z-index: 2;
+}
+.corner {
+  z-index: 4;
+}
+.hours div {
+  padding-top: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.calendar-column,
+.slot {
+  position: relative;
+}
+.slot {
+  background: repeating-linear-gradient(-45deg, #e1e1dc, #e1e1dc 1px, #f4f4f1 1px, #f4f4f1 6px);
+}
+.slot button {
+  overflow: hidden;
+  width: 100%;
+  position: absolute;
+  background: white;
+  font-size: 12px;
+  color: transparent;
+  box-shadow: inset 0 -1px #edede8;
+}
+.slot button:hover,
+.slot button:focus-visible {
+  color: var(--primary);
+  background: #fff2ea;
+}
+.visit {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  border-radius: 6px;
+  border-left: 3px solid var(--dot);
+  background: var(--tag);
+  color: var(--text);
+  font-size: 12px;
+  text-align: left;
+  padding: 3px 7px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.32;
+}
+.visit:hover {
+  filter: brightness(0.97);
+}
+.visit span,
+.visit b {
+  width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.schedule .filters {
+  padding-top: var(--pad);
+}
+.date-line {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0 var(--pad) 18px;
+}
+.date-line button {
+  display: flex;
+  align-items: center;
+  padding: 11px 12px;
+  gap: 9px;
+  border-radius: 11px;
+  background: #f6f6f2;
+}
+.date-line [aria-pressed="true"],
+.segmented .selected {
+  background: var(--ink);
+  color: white;
+}
+.date-line button:hover:not([aria-pressed="true"]) {
+  background: #efefe9;
+}
+.date-line small {
+  opacity: 0.73;
+  font-size: 12px;
+}
+.date-line b {
+  font: 740 19px var(--display);
+  letter-spacing: -0.036em;
+}
+.date-line span {
+  margin-left: auto;
+  border-radius: 6px;
+  padding: 2px 6px;
+  background: #e7e7e2;
+  font-weight: 580;
+  font-size: 11px;
+}
+.date-line [aria-pressed="true"] span {
+  background: var(--signal);
+  color: var(--ink);
+}
+.cal-head {
+  min-height: 56px;
+  background: #f7f7f3;
+}
+.schedule .visit {
+  z-index: 1;
+  border-radius: 8px;
+  font-size: 12px;
+  padding: 6px 9px;
+  gap: 3px;
+}
+.schedule .visit b {
+  font-size: 11px;
+  font-weight: 620;
+  letter-spacing: 0.005em;
+}
+.schedule .visit span:nth-child(2) {
+  font-weight: 570;
+}
+.schedule .visit.brief {
+  padding-block: 1px;
+  justify-content: center;
+  gap: 1px;
+}
+.schedule .visit.brief span:last-child,
+.schedule .visit.mini span:last-child {
+  display: none;
+}
+.schedule .visit.mini {
+  flex-direction: row;
+  align-items: center;
+  padding: 0 4px;
+  gap: 5px;
+}
+.schedule .visit.mini b {
+  width: auto;
+}
+.schedule .visit.mini span {
+  flex: 1;
+}
+.schedule .visit:hover {
+  filter: brightness(0.96);
+  box-shadow: inset 0 0 0 1px var(--dot);
+}
+.now-line {
+  position: absolute;
+  height: 1.5px;
+  left: 0;
+  right: 0;
+  background: var(--signal);
+  pointer-events: none;
+  z-index: 1;
+}
+.now-line:before {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  top: -3px;
+  left: 0;
+  border-radius: 50%;
+  background: var(--signal);
+}

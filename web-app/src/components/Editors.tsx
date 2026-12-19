@@ -119,7 +119,7 @@ export function Profile({ item }: { item: Client }) {
     .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))
   const stats = totals(history)
   return (
-    <Modal title="Карточка клиента" wide>
+    <Modal title="Карточка клиента" wide drawer>
       <div className="profile">
         <div className="person">
           <Avatar name={c.name} />
@@ -287,7 +287,7 @@ export function ServiceEditor({ item }: { item?: Service }) {
             />
           </label>
         </div>
-        <label className="check">
+        <label className="check toggle">
           <input
             type="checkbox"
             checked={v.active}
@@ -316,7 +316,7 @@ export function EmployeeEditor({ item }: { item?: Employee }) {
     services: item?.services ?? ([] as number[]),
   })
   return (
-    <Modal title={item ? "Профиль сотрудника" : "Новый сотрудник"} wide>
+    <Modal drawer title={item ? "Профиль сотрудника" : "Новый сотрудник"} wide>
       <Form
         onSave={async () => {
           await save(item ? "employees/" + item.id : "employees", v, "Профиль сохранён")

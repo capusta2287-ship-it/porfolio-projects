@@ -13,7 +13,9 @@ import { useCRM, relativeTime, longDate, number, money } from "../lib"
 import { businessDate } from "../../shared/model"
 import { summary, totals } from "../../shared/stats"
 import { Heading, PeriodPicker, More, Empty, Avatar } from "../components/ui"
-import { Metrics, Trend, Donut } from "../components/Charts"
+import { Revenue } from "../components/Revenue"
+import { Agenda } from "../components/Agenda"
+import { Metrics, Trend, StatusRail } from "../components/Charts"
 import { BookingRows } from "./Lists"
 
 const eventIcons = {
@@ -24,15 +26,6 @@ const eventIcons = {
   settings: Settings,
   cancelled: CalendarX2,
   completed: Check,
-}
-const tones = {
-  bookings: "violet",
-  clients: "mint",
-  employees: "orange",
-  services: "blue",
-  settings: "blue",
-  cancelled: "rose",
-  completed: "mint",
 }
 export function Activity({ all = false }: { all?: boolean }) {
   const { data } = useCRM()
@@ -49,7 +42,7 @@ export function Activity({ all = false }: { all?: boolean }) {
         data.events.slice(0, all ? 100 : 5).map((e) => {
           const Icon = eventIcons[e.kind]
           return (
-            <div className={"event " + tones[e.kind]} key={e.id}>
+            <div className={"event event-" + e.kind} key={e.id}>
               <span className="tile">
                 <Icon size={16} />
               </span>
@@ -78,10 +71,15 @@ export function Dashboard() {
           Новая запись
         </button>
       </Heading>
-      <Metrics />
       <div className="dashboard-grid">
-        <Trend />
-        <Donut />
+        <div className="overview-lane">
+          <Revenue />
+          <Trend />
+        </div>
+        <div className="day-lane">
+          <Agenda />
+          <StatusRail />
+        </div>
         <section className="card recent">
           <div className="section-head">
             <h2>Последние записи</h2>
@@ -112,21 +110,24 @@ export function Analytics() {
       <Heading title="Аналитика" subtitle="В выручку входят только завершённые визиты">
         <PeriodPicker />
       </Heading>
-      <Metrics finance />
+      <Metrics />
       <div className="two-col">
         <Trend fixed="revenue" />
         <Trend fixed="count" />
       </div>
       <div className="two-col">
-        <section className="card padded">
+        <section className="card padded report">
           <h2>Популярные услуги</h2>
           {!byService.length ? (
             <Empty>Нет завершённых визитов</Empty>
           ) : (
-            byService.map((s) => (
+            byService.map((s, index) => (
               <div key={s.id} className="rank">
                 <div>
-                  <b>{s.name}</b>
+                  <b>
+                    <small>{String(index + 1).padStart(2, "0")}</small>
+                    {s.name}
+                  </b>
                   <span>
                     {s.done} · {money(s.revenue)}
                   </span>
@@ -136,7 +137,7 @@ export function Analytics() {
             ))
           )}
         </section>
-        <section className="card padded">
+        <section className="card padded report">
           <h2>Эффективность сотрудников</h2>
           <div className="scroll">
             <table>
@@ -164,7 +165,16 @@ export function Analytics() {
                         {e.done} из {e.count}
                       </td>
                       <td>{money(e.revenue)}</td>
-                      <td>{revenue ? number(Math.round((100 * e.revenue) / revenue)) : 0}%</td>
+                      <td>
+                        <span
+                          className="share"
+                          style={{
+                            backgroundSize: (revenue ? (100 * e.revenue) / revenue : 0) + "% 3px",
+                          }}
+                        >
+                          {revenue ? number(Math.round((100 * e.revenue) / revenue)) : 0}%
+                        </span>
+                      </td>
                     </tr>
                   ))}
               </tbody>

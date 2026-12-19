@@ -2,27 +2,20 @@ import { useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
 import {
   Bell,
-  CalendarDays,
-  CalendarCheck2,
-  ChartNoAxesCombined,
   Check,
   ChevronDown,
   FlaskConical,
-  LayoutGrid,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
   Settings2,
-  Settings as Gear,
-  Store,
-  UsersRound,
-  ContactRound,
   X,
-  Scissors,
   ArrowRight,
 } from "lucide-react"
 import "@fontsource-variable/inter/index.css"
+import "@fontsource-variable/manrope/index.css"
+import { Sign, Emblem } from "./components/Identity"
 import "./style.css"
 import { Context, pages, presets, useCRM, type Page, type Panel, type Workspace } from "./lib"
 import type { Data } from "../shared/model"
@@ -30,7 +23,7 @@ import { Dashboard, Analytics } from "./pages/Dashboard"
 import { Bookings, Clients, Employees, Services } from "./pages/Lists"
 import { Calendar } from "./pages/Calendar"
 import { Settings } from "./pages/Settings"
-import { Popover, Avatar } from "./components/ui"
+import { Popover } from "./components/ui"
 import { Panels } from "./components/Panels"
 
 const routes = {
@@ -42,16 +35,6 @@ const routes = {
   employees: Employees,
   analytics: Analytics,
   settings: Settings,
-}
-const icons = {
-  dashboard: LayoutGrid,
-  bookings: CalendarCheck2,
-  calendar: CalendarDays,
-  clients: UsersRound,
-  services: Scissors,
-  employees: ContactRound,
-  analytics: ChartNoAxesCombined,
-  settings: Gear,
 }
 function route() {
   const key = location.hash.slice(1)
@@ -76,21 +59,19 @@ function Shell({ page, children }: { page: Page; children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", key)
   }, [])
   const nav = (keys: Page[]) =>
-    keys.map((k) => {
-      const Icon = icons[k]
-      return (
-        <a
-          key={k}
-          href={"#" + k}
-          title={pages[k]}
-          aria-current={k === page ? "page" : undefined}
-          onClick={() => show(false)}
-        >
-          <Icon />
-          <span>{pages[k]}</span>
-        </a>
-      )
-    })
+    keys.map((k) => (
+      <a
+        key={k}
+        href={"#" + k}
+        title={pages[k]}
+        aria-label={pages[k]}
+        aria-current={k === page ? "page" : undefined}
+        onClick={() => show(false)}
+      >
+        <Sign name={k} />
+        <span>{pages[k]}</span>
+      </a>
+    ))
   return (
     <div
       className={
@@ -104,14 +85,14 @@ function Shell({ page, children }: { page: Page; children: React.ReactNode }) {
       <aside>
         <div className="brand">
           <img src="/forma.svg" width="36" alt="Forma" />
-          <b>Forma</b>
+          <b>FORMA</b>
           <span>CRM</span>
           <button className="mobile-only icon" aria-label="Закрыть" onClick={() => show(false)}>
             <X />
           </button>
         </div>
         <nav>
-          <h4>Главное</h4>
+          <h4>Работа</h4>
           {nav(["dashboard", "bookings", "calendar", "clients"])}
           <h4>Управление</h4>
           {nav(["services", "employees", "analytics", "settings"])}
@@ -130,27 +111,13 @@ function Shell({ page, children }: { page: Page; children: React.ReactNode }) {
               <b>Деморежим</b>
             </span>
             <small>
-              Управление данными <ArrowRight size={13} />
+              Демоданные <ArrowRight size={13} />
             </small>
-            <svg viewBox="0 0 220 92" preserveAspectRatio="none" aria-hidden>
-              {Array.from({ length: 14 }, (_, i) => (
-                <path
-                  key={i}
-                  d={
-                    "M" +
-                    (48 + i * 7) +
-                    " 120 Q" +
-                    (200 - i * 3) +
-                    " " +
-                    (103 - i * 2) +
-                    " " +
-                    (237 - i * 2) +
-                    " " +
-                    (-28 + i * 4)
-                  }
-                />
+            <div className="demo-print" aria-hidden>
+              {Array.from({ length: 18 }, (_, i) => (
+                <i key={i} style={{ transform: "rotate(" + (i * 4.5 - 45) + "deg)" }} />
               ))}
-            </svg>
+            </div>
           </button>
           <button
             className="fold"
@@ -167,7 +134,12 @@ function Shell({ page, children }: { page: Page; children: React.ReactNode }) {
       </aside>
       <div className="workspace">
         <header>
-          <button aria-label="Открыть меню" className="mobile-only icon" onClick={() => show(true)}>
+          <button
+            aria-label="Открыть меню"
+            className="mobile-only icon"
+            aria-expanded={mobile}
+            onClick={() => show(true)}
+          >
             <Menu />
           </button>
           <Popover
@@ -175,7 +147,7 @@ function Shell({ page, children }: { page: Page; children: React.ReactNode }) {
             align="left"
             label={
               <>
-                <Store size={19} />
+                <span className="studio-mark" aria-hidden="true" />
                 <b>{data.settings.name}</b>
                 <ChevronDown size={15} />
               </>
@@ -211,7 +183,7 @@ function Shell({ page, children }: { page: Page; children: React.ReactNode }) {
               onClick={() => open({ kind: "search" })}
             >
               <Search size={17} />
-              <span>Поиск</span>
+              <span>Поиск по CRM</span>
               <kbd>Ctrl K</kbd>
             </button>
             <button className="icon bell" aria-label="Уведомления" onClick={events}>
@@ -219,7 +191,7 @@ function Shell({ page, children }: { page: Page; children: React.ReactNode }) {
               {!!data.events.length && latest !== read && <i />}
             </button>
             <div className="account">
-              <Avatar name="Алексей Волков" />
+              <Emblem />
               <div>
                 <b>Алексей Волков</b>
                 <small>Владелец</small>
@@ -227,7 +199,9 @@ function Shell({ page, children }: { page: Page; children: React.ReactNode }) {
             </div>
           </div>
         </header>
-        <main key={page}>{children}</main>
+        <main key={page} className={"page-" + page}>
+          {children}
+        </main>
       </div>
     </div>
   )
@@ -254,7 +228,9 @@ function App() {
   const open = (p: Panel) => stack((list) => [...list, p])
   const close = () => stack((list) => list.slice(0, -1))
   const dismiss = () => stack([])
-  function go(p: Page) {
+  const [calendarDate, setCalendarDate] = useState<string>()
+  function go(p: Page, date?: string) {
+    setCalendarDate(date)
     dismiss()
     location.hash = p
   }
@@ -263,6 +239,7 @@ function App() {
       .then(setData)
       .catch((e) => setError(e.message))
     const hash = () => {
+      if (route() !== "calendar") setCalendarDate(undefined)
       setPage(route())
       dismiss()
       window.scrollTo(0, 0)
@@ -325,7 +302,9 @@ function App() {
   }
   const PageView = routes[page]
   return (
-    <Context.Provider value={{ data, open, close, dismiss, go, save, period, setPeriod, busy }}>
+    <Context.Provider
+      value={{ data, open, close, dismiss, go, calendarDate, save, period, setPeriod, busy }}
+    >
       <Shell page={page}>
         <PageView
           key={
