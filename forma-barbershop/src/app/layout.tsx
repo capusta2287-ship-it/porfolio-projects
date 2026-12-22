@@ -14,7 +14,7 @@ export const metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: base ? ["/images/shave.jpg"] : undefined,
+    images: base ? ["/images/cut.webp"] : undefined,
   },
   title,
   description,
@@ -24,10 +24,10 @@ export const metadata = {
     images: base
       ? [
           {
-            url: "/images/shave.jpg",
-            width: 1600,
-            height: 1067,
-            alt: "Оформление бороды в барбершопе FORMA",
+            url: "/images/cut.webp",
+            width: 1672,
+            height: 941,
+            alt: "Мужская стрижка в барбершопе FORMA",
           },
         ]
       : undefined,

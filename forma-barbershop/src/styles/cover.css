@@ -1,0 +1,351 @@
+header {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  transition: background 0.35s;
+}
+header.scrolled {
+  background: var(--deep);
+}
+header .wrap,
+.footTop,
+nav,
+.logo,
+.meta,
+.meta > *,
+.footBottom,
+.share {
+  display: flex;
+  align-items: center;
+}
+header .wrap,
+.footTop,
+.footBottom {
+  justify-content: space-between;
+}
+header .wrap {
+  height: var(--bar);
+  border-bottom: 1px solid #efe2c038;
+}
+.logo {
+  gap: 12px;
+  width: fit-content;
+}
+.logo img {
+  height: 46px;
+  width: auto;
+  object-fit: contain;
+}
+.logo span {
+  display: block;
+  font:
+    560 8.5px/1 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.logo svg {
+  width: 101px;
+  margin-bottom: 6px;
+}
+nav {
+  gap: clamp(22px, 2.6vw, 48px);
+}
+nav a {
+  font-size: clamp(14px, 1vw, 17px);
+  font-weight: 520;
+  position: relative;
+  padding: 12px 0;
+}
+nav a:after {
+  position: absolute;
+  content: "";
+  bottom: 6px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease);
+}
+nav a:is(:hover, [aria-current]) {
+  color: var(--gold);
+}
+nav a:is(:hover, [aria-current]):after {
+  transform: none;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: #090807;
+  --rail: clamp(28px, 4.7svh, 64px);
+}
+.stage {
+  min-height: max(665px, 100svh);
+  padding-block: calc(var(--bar) + 60px) calc(115px + var(--rail));
+  position: relative;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.stage a {
+  pointer-events: auto;
+}
+.cover {
+  width: min(42vw, 840px);
+  margin-left: 1.5vw;
+  text-align: center;
+}
+.cover h1 svg {
+  width: 100%;
+  display: block;
+}
+.subtitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6%;
+  margin: 4.2% 1.4% 0;
+  font:
+    500 clamp(15px, 1.43vw, 29px)/1 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.51em;
+  text-indent: 0.51em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.subtitle:before,
+.subtitle:after {
+  content: "";
+  height: 1px;
+  background: var(--gold);
+  flex: 1;
+  opacity: 0.72;
+}
+.cover p {
+  font-size: clamp(17px, 1.32vw, 26px);
+  font-weight: 430;
+  line-height: 1.58;
+  margin: clamp(29px, 4.5svh, 60px) 0 clamp(29px, 4.15svh, 58px);
+  color: #f0e9df;
+}
+.cover .primary {
+  gap: 30px;
+}
+.meta {
+  gap: clamp(18px, 2.2vw, 40px);
+  position: absolute;
+  bottom: var(--rail);
+  left: 0;
+  height: 50px;
+}
+.meta > * {
+  gap: 11px;
+  font-size: clamp(13px, 1vw, 18px);
+  font-weight: 480;
+  color: #e3dfd8;
+}
+.meta svg {
+  width: 19px;
+  color: var(--gold);
+}
+.meta a:hover,
+.down:hover {
+  color: var(--gold);
+}
+.meta span:before {
+  content: "";
+  height: 16px;
+  width: 1px;
+  background: #fff4;
+  margin-right: calc(clamp(18px, 2.2vw, 40px) - 11px);
+}
+.down {
+  position: absolute;
+  bottom: var(--rail);
+  left: 50%;
+  translate: -50% 0;
+  height: 50px;
+  width: 50px;
+  display: grid;
+  place-items: center;
+}
+.down svg {
+  stroke-width: 1.15;
+  height: 28px;
+  width: 28px;
+  transition: transform 0.4s var(--ease);
+}
+.down:hover svg {
+  transform: translateY(6px);
+}
+footer {
+  background: var(--deep);
+}
+.footTop {
+  padding-block: 42px;
+}
+.footBottom {
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.share {
+  gap: 18px;
+}
+.share a {
+  color: var(--ink);
+}
+.footBottom a:hover {
+  color: var(--gold);
+}
+@media (max-width: 1100px) {
+  header nav {
+    display: none;
+  }
+  header .outline {
+    margin-left: auto;
+    margin-right: 18px;
+  }
+  .down {
+    display: none;
+  }
+  .cover {
+    width: 43.5vw;
+    margin-left: 0;
+  }
+  .footTop {
+    flex-wrap: wrap;
+    row-gap: 24px;
+  }
+  .footTop nav {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+  }
+}
+@media (min-width: 721px) and (max-aspect-ratio: 11/10) {
+  .stage {
+    min-height: clamp(760px, 85svh, 105vw);
+  }
+  .cover {
+    width: 49vw;
+  }
+}
+@media (max-width: 720px) {
+  .logo img {
+    height: 35px;
+  }
+  .logo {
+    gap: 8px;
+  }
+  .logo svg {
+    width: 79px;
+    margin-bottom: 4px;
+  }
+  .logo span {
+    font-size: 6.7px;
+  }
+  header .outline {
+    margin-right: 10px;
+  }
+  .hero {
+    --rail: 20px;
+  }
+  .stage {
+    align-items: flex-end;
+    justify-content: center;
+    padding-block: 0 calc(82px + var(--rail));
+    min-height: max(740px, 100svh);
+  }
+  .cover {
+    width: min(88%, 410px);
+  }
+  .subtitle {
+    font-size: clamp(12px, 3.2vw, 16px);
+    letter-spacing: 0.43em;
+  }
+  .cover p {
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 24px 0;
+  }
+  .meta {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    align-items: start;
+  }
+  .meta > * {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .meta svg {
+    width: 15px;
+    height: 20px;
+  }
+  .meta span:before {
+    display: none;
+  }
+  .footTop {
+    padding: 32px 0;
+  }
+  .footTop nav {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 0;
+  }
+  .footBottom {
+    flex-direction: column;
+    align-items: start;
+    font-size: 12px;
+    gap: 12px;
+  }
+}
+@media (max-width: 370px) {
+  header .outline svg {
+    display: none;
+  }
+  .cover {
+    width: 95%;
+  }
+}
+@media (max-width: 720px) and (max-height: 740px) {
+  .stage {
+    min-height: max(635px, 100svh);
+    padding-bottom: 85px;
+  }
+  .cover {
+    width: min(84%, 320px);
+  }
+  .cover p {
+    font-size: 15px;
+    margin-block: 16px;
+  }
+  .hero {
+    --rail: 15px;
+  }
+}
+@media (max-width: 355px) {
+  .cover p {
+    width: 89vw;
+    margin-left: 50%;
+    translate: -50% 0;
+    font-size: 15px;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1260px) {
+  .meta {
+    gap: 14px;
+  }
+  .meta span:before {
+    margin-right: 3px;
+  }
+}

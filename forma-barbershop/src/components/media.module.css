@@ -1,23 +1,23 @@
 .backdrop {
   position: absolute;
-  inset: 0 calc((100% - 100vw) / 2);
+  inset: 0;
   z-index: -1;
-  background: #0b0b09;
+  overflow: hidden;
 }
 .backdrop img {
-  left: 10% !important;
-  width: 90% !important;
-  object-position: 50% 46%;
-  filter: saturate(0.55) sepia(0.24);
   opacity: 0;
-  transition: opacity 0.55s;
+  object-position: 88% 40%;
+  transition:
+    opacity 0.8s,
+    transform 1.4s var(--ease);
+  transform: scale(1.035);
 }
-.backdrop img[data-slide="shave"] {
-  object-position: center top;
-  left: 20% !important;
+.backdrop img[data-slide="shave.jpg"] {
+  object-position: center 25%;
 }
 .backdrop img.active {
   opacity: 1;
+  transform: none;
 }
 .backdrop:after {
   content: "";
@@ -25,24 +25,64 @@
   inset: 0;
   background:
     linear-gradient(
-      90deg,
-      #0b0b09 10%,
-      #0b0b09eb 23%,
-      #0b0b09ad 41%,
-      transparent 67%
+      to bottom,
+      #090805c9,
+      transparent 23%,
+      transparent 68%,
+      #060604bf
     ),
-    linear-gradient(
-      0deg,
-      #080806e6,
-      transparent 28%,
-      transparent 69%,
-      #08080599
-    );
+    linear-gradient(to right, #080706b0, #080705a6 38%, transparent 62%);
+}
+.backdrop:has(.active:not(:first-child)):after {
+  background:
+    linear-gradient(#080706b0, transparent 26%, transparent 60%, #080706f2),
+    linear-gradient(90deg, #090806eb 10%, #090806bb 38%, #09080633 78%);
 }
 .switcher {
   position: absolute;
-  right: 0;
-  bottom: 32px;
+  right: calc((100% - var(--width)) / 2);
+  bottom: var(--rail);
+  z-index: 1;
+}
+@keyframes drift {
+  to {
+    translate: 0 11%;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 981px) {
+    .backdrop {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@media (max-width: 720px) {
+  .backdrop {
+    bottom: auto;
+    height: calc(100% - 205px);
+  }
+  .backdrop img {
+    object-position: 97% center;
+  }
+  .backdrop:after,
+  .backdrop:has(.active:not(:first-child)):after {
+    background: linear-gradient(
+      #090807bd,
+      transparent 22%,
+      transparent 45%,
+      #090807 94%
+    );
+  }
+  .switcher .controls span,
+  .switcher .controls i {
+    display: none;
+  }
+  .switcher .controls {
+    gap: 9px;
+    height: 50px;
+  }
 }
 .controls {
   display: flex;
@@ -141,6 +181,9 @@
   margin-top: 24px;
   font-size: 14px;
 }
+.drawer a:hover {
+  color: var(--gold);
+}
 .filter {
   display: flex;
   gap: 26px;
@@ -158,7 +201,8 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(14, minmax(0, 1fr));
-  gap: clamp(12px, 1.3vw, 24px);
+  gap: var(--gap) clamp(12px, 1.3vw, 24px);
+  align-items: center;
 }
 .grid button {
   position: relative;
@@ -170,7 +214,7 @@
 }
 .grid .wide {
   grid-column: span 6;
-  aspect-ratio: auto;
+  aspect-ratio: 1.5;
 }
 .grid img,
 .viewer img {
@@ -246,37 +290,16 @@
 .close {
   margin: 0 0 8px auto;
 }
-@media (max-width: 1080px) {
+@media (max-width: 1100px) {
   .menu {
     display: grid;
-    width: 44px;
+    width: 36px;
   }
   .controls i {
     width: 60px;
   }
 }
 @media (max-width: 760px) {
-  .backdrop img,
-  .backdrop img[data-slide="shave"] {
-    width: 100% !important;
-    height: 64% !important;
-    left: 0 !important;
-    object-position: 50% 47%;
-  }
-  .backdrop img[data-slide="shave"] {
-    object-position: center top;
-  }
-  .backdrop:after {
-    background: linear-gradient(
-      #080807b3,
-      transparent 26%,
-      #0b0b0980 39%,
-      #0b0b09 64%
-    );
-  }
-  .switcher {
-    bottom: 25px;
-  }
   .filter {
     margin-top: 16px;
   }
@@ -301,28 +324,12 @@
     grid-column: span 2;
     aspect-ratio: 3/2;
   }
-  .grid span {
-    display: none;
-  }
 }
 @media (max-width: 560px) {
-  .switcher :is(i, span) {
-    display: none;
-  }
-  .switcher {
-    bottom: 28px;
-  }
   .controls button {
     width: 44px;
     height: 44px;
   }
-}
-.backdrop:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(#080706b8, transparent 19%);
 }
 @keyframes reveal {
   from {
@@ -333,13 +340,54 @@
 .grid[data-filtered="true"] button {
   animation: reveal 0.35s ease;
 }
-@media (min-width: 761px) and (max-width: 960px) {
+@media (min-width: 721px) and (max-width: 860px) {
+  .switcher .controls span,
+  .switcher .controls i {
+    display: none;
+  }
+}
+@media (min-width: 721px) and (max-aspect-ratio: 11/10) {
   .backdrop img {
-    left: 16% !important;
+    object-position: 93% 40%;
   }
   .backdrop:after {
     background:
-      linear-gradient(90deg, #0b0b09 16%, #0b0b09ba 44%, transparent 73%),
-      linear-gradient(0deg, #080806e6, transparent 37%);
+      linear-gradient(
+        to bottom,
+        #090805ab,
+        transparent 23%,
+        transparent 66%,
+        #060604eb
+      ),
+      linear-gradient(to right, #080706ce, #080705a8 40%, transparent 78%);
+  }
+}
+
+@media (min-width: 761px) {
+  .grid[data-filtered="false"] button:nth-child(3),
+  .grid[data-filtered="false"] button:nth-child(4) {
+    aspect-ratio: 0.96;
+  }
+  .grid[data-filtered="true"] .wide {
+    aspect-ratio: 1.26;
+  }
+}
+@media (max-width: 760px) {
+  .grid span {
+    display: block;
+    font-size: clamp(15px, 4vw, 21px);
+    line-height: 1.05;
+    max-width: calc(94% - 35px);
+    left: 6%;
+    opacity: 1;
+    transform: none;
+  }
+  .grid svg {
+    width: 15px;
+    height: 15px;
+  }
+  .grid button:after {
+    opacity: 1;
+    background: linear-gradient(transparent 45%, #090704d9);
   }
 }

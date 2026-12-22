@@ -1,241 +1,482 @@
 .notice {
-  max-width: 680px;
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  font-size: 15px;
-  margin: -12px 0 42px;
-}
-.notice svg {
-  margin-top: 3px;
-  color: var(--gold);
-}
-.form {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(310px, 1fr);
-  align-items: start;
-  gap: 7%;
-}
-.form fieldset {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 0;
-  gap: 20px;
-  min-width: 0;
-}
-.form fieldset + fieldset {
-  margin-top: 36px;
-}
-.form fieldset > p,
-.time {
-  grid-column: 1/-1;
-}
-.form legend {
-  width: 100%;
-  margin-bottom: 20px;
-  font: 500 30px/1.1 var(--serif);
-}
-.form legend span {
-  color: var(--gold);
-  font: 600 13px "Manrope Variable";
-  padding-right: 10px;
-  vertical-align: middle;
-}
-.form label,
-.time,
-.form p {
-  font-size: 14px;
-}
-.form select,
-.form input:not([type="radio"]) {
-  font: 500 16px "Manrope Variable";
-  background: var(--bg);
-  color: var(--ink);
-  height: 54px;
-  width: 100%;
-  min-width: 0;
-  display: block;
-  padding: 0 12px;
-  border: 1px solid #827f76;
-  border-radius: 3px;
-  margin-top: 8px;
-  scroll-margin-top: 70px;
-}
-.form input::placeholder {
-  color: #aaa69b;
-}
-.form [aria-invalid="true"] {
-  border-color: #f59e90 !important;
-}
-.form small {
-  display: block;
-  color: #ffaea2;
-  font-size: 14px;
-  margin-top: 6px;
-}
-.form aside {
-  background: var(--bg);
-  padding: clamp(24px, 3vw, 54px);
-  border: 1px solid var(--line);
-  position: sticky;
-  top: 104px;
-}
-.form dl {
-  margin: 28px 0;
-  padding-block: 22px;
-  border-block: 1px solid var(--line);
-}
-.form dl div,
-.total {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 20px;
-}
-.form dl div {
+  margin: 18px 0 42px;
+  max-width: 68ch;
   font-size: 15px;
 }
-.form dl div + div {
-  margin-top: 16px;
-}
-.form dt {
-  color: var(--muted);
-}
-.form dd {
-  text-align: right;
-}
-.total strong {
-  font-size: 26px;
+.notice strong {
   color: var(--gold);
   font-weight: 550;
 }
-.form aside button {
-  margin-top: 24px;
-  width: 100%;
-  gap: 16px;
-  padding: 0 10px;
-}
-.form aside p {
-  margin-top: 18px;
-  color: var(--gold);
-}
-.form aside svg {
-  vertical-align: middle;
-}
-.shortcuts {
-  display: flex;
-  gap: 16px;
-  align-self: start;
-  margin-top: 31px;
-  color: var(--muted);
-  font-size: 14px;
-}
-.shortcuts button {
-  height: 54px;
-  border-bottom: 1px solid var(--line);
-}
-.shortcuts button[aria-pressed="true"] {
-  color: var(--gold);
-  border-color: currentColor;
-}
-.times {
+.form {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
-  margin-top: 10px;
+  grid-template-columns: minmax(0, 1.52fr) minmax(340px, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 32px 8%;
+  align-items: start;
 }
-.time p {
+.steps {
+  display: flex;
+  list-style: none;
+  gap: 24px;
+  scroll-margin-top: 24px;
+}
+.steps li {
+  border-top: 1px solid var(--line);
+  flex: 1;
+}
+.steps li[aria-current] {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.steps button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  padding-block: 12px;
+  width: 100%;
+  text-align: left;
+}
+.steps button:not(:disabled):hover {
+  color: var(--gold);
+}
+.steps button:disabled {
+  cursor: default;
+}
+.steps li[aria-current] ~ li {
+  color: #aaa69e;
+}
+.steps span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.form h3 {
+  margin: 20px 0 27px;
+  outline: none;
+}
+.form fieldset {
+  border: 0;
+  min-width: 0;
+}
+.form fieldset:not([hidden]) {
+  display: grid;
+  gap: 25px;
+  animation: open 0.42s var(--ease);
+}
+@keyframes open {
+  from {
+    transform: translateY(7px);
+    opacity: 0;
+  }
+}
+.form input,
+.form select {
+  display: block;
+  width: 100%;
+  border: 1px solid #736956;
+  border-radius: 2px;
+  background: #1a1917;
+  min-height: 53px;
+  padding: 12px 16px;
+  font-size: 16px;
+}
+.form :is(input, select):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.form input::placeholder {
+  color: #aca293;
+}
+.form :is(input, select)[aria-invalid="true"] {
+  border-color: #f6a58f;
+}
+.form small {
+  color: #ffbfae;
+  font-size: 14px;
+  display: block;
   margin-top: 8px;
 }
+.form p {
+  font-size: 15px;
+}
+.form p[role] {
+  margin-top: 12px;
+  color: #edc197;
+}
+.form button:focus-visible {
+  outline-color: var(--ink);
+}
+.label,
+.date {
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--ink);
+}
+.label {
+  display: block;
+}
+.select {
+  position: relative;
+  display: block;
+}
+.select select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 42px;
+}
+.select svg {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--gold);
+}
+.label input,
+.select,
+.times,
+.people,
+.shortcuts {
+  margin-top: 10px;
+}
+.people,
+.times,
+.shortcuts {
+  display: grid;
+  gap: 10px;
+}
+.people {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.people label,
 .times label {
   position: relative;
   cursor: pointer;
 }
-.times input {
+.form input[type="radio"] {
   position: absolute;
-  inset: 0;
   opacity: 0;
-  width: 100%;
+  inset: 0;
   height: 100%;
   cursor: pointer;
+  min-height: auto;
 }
-.times span {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  border: 1px solid #837e73;
-  border-radius: 3px;
-  transition: 0.2s;
+.form input[type="radio"] + span,
+.shortcuts button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 45px;
+  border: 1px solid #736956;
+  border-radius: 2px;
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    color 0.25s;
+  font-size: 15px;
 }
-.times label:hover span,
-.times input:focus-visible + span {
+.form input[type="radio"]:hover + span,
+.shortcuts button:hover {
   border-color: var(--gold);
-  color: var(--gold);
 }
-.times input:focus-visible + span {
-  outline: 2px solid var(--gold);
+.form input[type="radio"]:focus-visible + span {
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
-.times input:checked + span {
+.form input[type="radio"]:checked + span,
+.shortcuts button[aria-pressed="true"] {
   background: var(--gold);
-  color: var(--bg);
-  font-weight: 700;
+  color: var(--deep);
+  border-color: var(--gold);
 }
-@media (max-height: 700px) {
-  .form aside {
-    position: static;
-  }
+.people img {
+  border-radius: 50%;
+  filter: grayscale(1) sepia(0.14);
+  pointer-events: none;
 }
-@media (max-width: 1024px) {
+.people span {
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 0 12px;
+}
+.people svg {
+  position: absolute;
+  right: 8%;
+  top: 12%;
+  opacity: 0;
+}
+.people input:checked + span svg {
+  opacity: 1;
+}
+.date {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.date input {
+  width: auto;
+  min-height: 44px;
+  padding: 6px 12px;
+}
+.shortcuts {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.shortcuts button {
+  padding: 8px 0;
+  flex-direction: column;
+  font-weight: 600;
+}
+.shortcuts span {
+  font-size: 13px;
+  font-weight: 480;
+}
+.shortcuts span::first-letter {
+  text-transform: uppercase;
+}
+.times {
+  grid-template-columns: repeat(6, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.actions button[type="submit"] {
+  margin-left: auto;
+}
+.actions button[type="submit"]:hover svg {
+  transform: translateX(4px);
+}
+.back {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+}
+.back:hover {
+  color: var(--gold);
+}
+.result {
+  padding-top: 20px;
+  outline: none;
+}
+.result p {
+  max-width: 44ch;
+  font-size: 17px;
+}
+.result svg {
+  color: var(--gold);
+}
+.summary {
+  grid-row: 1/3;
+  grid-column: 2;
+  padding: clamp(28px, 3vw, 60px);
+  background: #e8dfd0;
+  color: #28221b;
+  box-shadow: 0 12px 28px #0001;
+}
+.summary h3 {
+  margin: 0 0 28px;
+}
+.summary dl {
+  border-block: 1px solid #9d8d76;
+  padding-block: 18px;
+}
+.summary dl div,
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  justify-content: space-between;
+}
+.summary dl div {
+  font-size: clamp(14px, 1.1vw, 20px);
+  padding-block: 7px;
+}
+.summary dt {
+  color: #65523c;
+}
+.summary dd {
+  text-align: right;
+  font-weight: 600;
+}
+.total {
+  margin-top: 22px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.total strong {
+  font: 500 clamp(31px, 2.7vw, 50px)/1.2 var(--serif);
+}
+@media (max-width: 1100px) {
   .form {
-    gap: 4%;
+    gap: 26px 4%;
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
   }
-  .form fieldset {
-    gap: 16px;
+  .steps {
+    gap: 12px;
+  }
+  .steps button {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .people {
+    gap: 7px;
+  }
+}
+@media (max-width: 890px) {
+  .form {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    gap: 28px;
+  }
+  .summary {
+    grid-area: auto;
+    padding: 21px 24px;
+  }
+  .summary h3 {
+    margin-bottom: 14px;
+    font-size: 27px;
+  }
+  .summary dl {
+    padding-block: 10px;
+  }
+  .summary dl div {
+    padding-block: 4px;
+  }
+  .summary dl div[data-empty="true"]:not(:first-child) {
+    display: none;
+  }
+  .total {
+    margin-top: 12px;
+    font-size: 16px;
+  }
+  .total strong {
+    font-size: 28px;
+  }
+}
+@media (max-width: 600px) {
+  .steps button {
+    display: block;
+    font-size: 12px;
+  }
+  .steps span {
+    display: block;
+  }
+  .steps {
+    gap: 6px;
+  }
+  .steps li {
+    flex: auto;
+  }
+  .notice {
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+  .form h3 {
+    margin: 12px 0 20px;
+  }
+  .summary h3 {
+    margin: 0 0 12px;
+  }
+  .form fieldset:not([hidden]) {
+    gap: 18px;
+  }
+  .form input,
+  .form select {
+    padding-left: 10px;
+  }
+  .form select {
+    font-size: 15px;
+    padding-right: 31px;
+  }
+  .select svg {
+    right: 7px;
+    width: 19px;
+  }
+  .times,
+  .shortcuts {
+    gap: 6px;
+  }
+  .shortcuts span {
+    font-size: 11px;
   }
   .times {
     grid-template-columns: repeat(4, 1fr);
   }
-}
-@media (max-width: 900px) {
-  .form {
-    grid-template-columns: 1fr;
-    gap: 32px;
+  .people input[type="radio"] + span {
+    font-size: 13px;
+    gap: 7px;
+    text-align: center;
+    padding: 12px 10px 10px;
+    line-height: 1.35;
   }
-  .form aside {
-    position: static;
+  .people svg {
+    right: 2px;
+    top: 3px;
   }
-}
-@media (max-width: 560px) {
-  .form fieldset {
-    grid-template-columns: 1fr;
-  }
-  .shortcuts {
-    margin-top: 0;
-  }
-  .shortcuts button {
-    height: 44px;
-  }
-  .form dl div {
+  .date {
     font-size: 14px;
   }
-  .form legend {
-    font-size: 27px;
+  .date input {
+    width: 55%;
+    padding-right: 7px;
   }
-  .form aside {
-    padding: 18px;
+  .back {
+    justify-content: center;
+    width: 44px;
   }
-  .form dl div {
-    gap: 10px;
+  .back span {
+    display: none;
   }
-  .notice {
-    margin: 0 0 32px;
+  .actions button[type="submit"] {
+    flex: 1;
+    padding-inline: 12px;
   }
-  .form select,
-  .form input:not([type="radio"]) {
-    appearance: none;
+}
+@media (max-width: 370px) {
+  .steps button {
+    font-size: 11px;
   }
-  .form select {
-    appearance: auto;
+  .shortcuts {
+    gap: 4px;
+  }
+  .shortcuts span {
+    font-size: 10px;
+  }
+  .people input[type="radio"] + span {
+    padding-inline: 6px;
+  }
+  .summary {
+    padding: 16px;
+  }
+}
+@media (max-width: 890px) {
+  .summary[data-compact] {
+    padding: 10px 18px;
+  }
+  .summary[data-compact] h3,
+  .summary[data-compact] dl div:nth-child(-n + 4),
+  .summary[data-compact="empty"] {
+    display: none;
+  }
+  .summary[data-compact] dl {
+    padding: 0;
+    border: 0;
+  }
+  .summary[data-compact] .total {
+    margin-top: 0;
+    font-size: 15px;
+  }
+  .summary[data-compact] .total strong {
+    font:
+      650 16px "Manrope Variable",
+      sans-serif;
+  }
+  .people input[type="radio"] + span {
+    height: 100%;
   }
 }

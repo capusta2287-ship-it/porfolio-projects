@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { services, barbers, site } from "@/data/content";
+import { services, barbers, site } from "../data/content";
 const moscowClock = new Intl.DateTimeFormat("en-GB", {
   timeZone: site.zone,
   year: "numeric",
@@ -21,6 +21,20 @@ export function today() {
     time: parts.hour + ":" + parts.minute,
   };
 }
+function clock(minutes: number) {
+  return [Math.floor(minutes / 60), minutes % 60]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+}
+export function endTime(start: string, duration: number) {
+  const [hour, minute] = start.split(":").map(Number);
+  return clock(hour * 60 + minute + duration);
+}
+export function dayOffset(day: string, offset: number) {
+  const next = new Date(day + "T00:00:00Z");
+  next.setUTCDate(next.getUTCDate() + offset);
+  return next.toISOString().slice(0, 10);
+}
 export function slots(
   service: string,
   barber: string,
@@ -36,8 +50,8 @@ export function slots(
   )
     return [];
   const times = [];
-  for (let h = site.open; h * 60 + item.minutes <= site.close * 60; h++) {
-    const time = String(h).padStart(2, "0") + ":00";
+  for (let m = site.open * 60; m + item.minutes <= site.close * 60; m += 30) {
+    const time = clock(m);
     if (date > now.day || time > now.time) times.push(time);
   }
   return times;

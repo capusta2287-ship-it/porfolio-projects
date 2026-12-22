@@ -1,144 +1,44 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
 import { services, barbers, price } from "@/data/content";
-import { schema, slots, today, type Selection } from "./rules";
-import { ArrowUpRight, CircleCheck, Info } from "lucide-react";
+import { dayOffset, type Selection } from "./rules";
+import { useBooking } from "./useBooking";
+import Summary from "./Summary";
+import {
+  ArrowRight,
+  ArrowLeft,
+  CircleCheck,
+  Check,
+  ChevronDown,
+} from "lucide-react";
 import s from "./booking.module.css";
 
-const empty: Selection = {
-  service: "",
-  barber: "",
-  date: "",
-  time: "",
-  name: "",
-  phone: "",
-};
-
+const steps = ["Услуга и мастер", "Дата и время", "Контакты"];
+const weekday = new Intl.DateTimeFormat("ru-RU", {
+  timeZone: "UTC",
+  weekday: "short",
+});
 export default function Booking() {
   const {
-    register,
-    reset,
-    control,
-    setValue,
-    getValues,
-    clearErrors,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<Selection>({
-    resolver: zodResolver(schema),
-    defaultValues: empty,
-    mode: "onSubmit",
-    reValidateMode: "onChange",
-  });
-  const { service, barber, date, time } = useWatch({ control });
-  const [now, tick] = useState<ReturnType<typeof today> | null>(null);
-  const [done, finish] = useState(false);
-  const [note, setNote] = useState("");
-  useEffect(() => {
-    function choose(url: URL) {
-      const next = services.find(
-        (s) => s.id === url.searchParams.get("service"),
-      );
-      const person = barbers.find(
-        (b) => b.id === url.searchParams.get("barber"),
-      );
-      if (!next && !person) return;
-      const current = getValues();
-      const chosen = next?.id || current.service;
-      const member = person || barbers.find((b) => b.id === current.barber);
-      const conflict = Boolean(
-        chosen && member && !member.services.includes(chosen),
-      );
-      const keepMaster = person && !next;
-      reset({
-        ...current,
-        service: conflict && keepMaster ? "" : chosen,
-        barber: conflict && !keepMaster ? "" : member?.id || "",
-        time: "",
-      });
-      setNote(
-        conflict
-          ? keepMaster
-            ? "Этот мастер не оказывает прежнюю услугу. Выберите другую."
-            : "Для этой услуги нужен другой мастер."
-          : "",
-      );
-      finish(false);
-    }
-    function click(e: MouseEvent) {
-      const a = (e.target as Element).closest<HTMLAnchorElement>(
-        "a[href^='?'][href$='#booking']",
-      );
-      if (
-        !a ||
-        e.defaultPrevented ||
-        e.ctrlKey ||
-        e.metaKey ||
-        e.shiftKey ||
-        e.altKey
-      )
-        return;
-      e.preventDefault();
-      choose(new URL(a.href));
-      const section = document.getElementById("booking");
-      if (location.hash !== "#booking") location.hash = "booking";
-      section?.focus({ preventScroll: true });
-      section?.scrollIntoView();
-    }
-    function clear() {
-      reset(empty);
-      finish(false);
-      setNote("");
-    }
-    function update() {
-      tick(today());
-    }
-    choose(new URL(location.href));
-    const frame = requestAnimationFrame(update);
-    const clock = setInterval(update, 30000);
-    document.addEventListener("click", click);
-    window.addEventListener("pagehide", clear);
-    window.addEventListener("pageshow", update);
-    return () => {
-      clearInterval(clock);
-      cancelAnimationFrame(frame);
-      document.removeEventListener("click", click);
-      window.removeEventListener("pagehide", clear);
-      window.removeEventListener("pageshow", update);
-    };
-  }, [reset, getValues]);
-  const selected = services.find((s) => s.id === service);
-  const master = barbers.find((b) => b.id === barber);
-  const times = now ? slots(service || "", barber || "", date || "", now) : [];
-  const unavailable = !!(date && selected && master && !times.length);
-  const expired = !!(time && !times.includes(time));
-  function field(id: keyof Selection) {
-    return {
-      ...register(id, {
-        onChange: (e) => {
-          finish(false);
-          if (id === "service" || id === "barber") setNote("");
-          if (
-            id === "service" &&
-            master &&
-            e.target.value &&
-            !master.services.includes(e.target.value)
-          ) {
-            setValue("barber", "");
-            setNote("Для этой услуги нужен другой мастер.");
-          }
-          if (["service", "barber", "date"].includes(id)) {
-            setValue("time", "");
-            clearErrors("time");
-          }
-        },
-      }),
-      "aria-invalid": !!errors[id],
-      "aria-describedby": errors[id] ? id + "-error" : undefined,
-    };
-  }
+    field,
+    errors,
+    now,
+    step,
+    done,
+    note,
+    service,
+    selected,
+    master,
+    date,
+    time,
+    times,
+    unavailable,
+    expired,
+    changeStep,
+    pickDate,
+    restart,
+    onSubmit,
+  } = useBooking();
   function error(id: keyof Selection) {
     return (
       errors[id] && (
@@ -151,92 +51,113 @@ export default function Booking() {
   return (
     <>
       <p className={s.notice}>
-        <Info size={20} />
-        Используйте тестовые контакты. Форма проверяет данные на устройстве,
-        ничего не отправляет и не бронирует время.
+        <strong>Деморежим.</strong> Время рассчитано по графику. Форма проверяет
+        данные на устройстве, ничего не отправляет и не бронирует.
       </p>
       <noscript>Для проверки формы включите JavaScript.</noscript>
       <form
         className={s.form}
         noValidate
         autoComplete="off"
-        onSubmit={handleSubmit(() => {
-          finish(true);
-          setValue("name", "");
-          setValue("phone", "");
-          requestAnimationFrame(() =>
-            document.getElementById("result")?.focus(),
-          );
-        })}
+        onSubmit={onSubmit}
       >
-        <div>
-          <fieldset disabled={!now}>
-            <legend>
-              <span>01</span> Услуга и мастер
-            </legend>
-            <label>
+        <div hidden={done}>
+          <ol className={s.steps} id="steps">
+            {steps.map((label, i) => (
+              <li key={label} aria-current={i === step ? "step" : undefined}>
+                <button
+                  type="button"
+                  disabled={i >= step}
+                  onClick={() => changeStep(i)}
+                >
+                  <span>0{i + 1}</span> {label}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <h3 id="step-title" tabIndex={-1}>
+            {steps[step]}
+          </h3>
+          <fieldset hidden={step !== 0} disabled={!now} aria-label={steps[0]}>
+            <label className={s.label}>
               Услуга
-              <select {...field("service")}>
-                <option value="">Выберите услугу</option>
-                {services.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
+              <span className={s.select}>
+                <select {...field("service")}>
+                  <option value="">Выберите услугу</option>
+                  {services.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name} · {price(item.price)}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown />
+              </span>
               {error("service")}
             </label>
-            <label>
-              Мастер
-              <select {...field("barber")}>
-                <option value="">Выберите мастера</option>
+            <div role="group" aria-labelledby="barber-title">
+              <span id="barber-title" className={s.label}>
+                Мастер
+              </span>
+              <div className={s.people}>
                 {barbers
                   .filter((b) => !service || b.services.includes(service))
                   .map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
+                    <label key={b.id}>
+                      <input type="radio" {...field("barber")} value={b.id} />
+                      <span>
+                        <Image
+                          width={44}
+                          height={44}
+                          sizes="44px"
+                          style={{
+                            objectPosition:
+                              b.id === "leo" ? "25% 50%" : "50% 34%",
+                          }}
+                          src={"/images/" + b.image + ".jpg"}
+                          alt=""
+                        />
+                        {b.name}
+                        <Check size={16} />
+                      </span>
+                    </label>
                   ))}
-              </select>
+              </div>
               {error("barber")}
-            </label>
-            {note && <p role="status">{note}</p>}
-          </fieldset>
-          <fieldset disabled={!now}>
-            <legend>
-              <span>02</span> Дата и время
-            </legend>
-            <label>
-              Дата визита
-              <input type="date" min={now?.day} {...field("date")} />
-              {error("date")}
-            </label>
-            <div className={s.shortcuts}>
-              {now &&
-                [0, 1].map((offset) => {
-                  const next = new Date(now.day + "T00:00:00Z");
-                  next.setUTCDate(next.getUTCDate() + offset);
-                  const day = next.toISOString().slice(0, 10);
-                  return (
-                    <button
-                      key={day}
-                      type="button"
-                      aria-pressed={day === date}
-                      onClick={() => {
-                        if (day === date) return;
-                        setValue("date", day, { shouldValidate: true });
-                        setValue("time", "");
-                        clearErrors("time");
-                        finish(false);
-                      }}
-                    >
-                      {offset ? "Завтра" : "Сегодня"}
-                    </button>
-                  );
-                })}
+              {note && <p role="status">{note}</p>}
             </div>
-            <div className={s.time} role="group" aria-labelledby="slot-title">
-              <span id="slot-title">Начало сеанса · Москва</span>
+          </fieldset>
+          <fieldset hidden={step !== 1} disabled={!now} aria-label={steps[1]}>
+            <div>
+              <label className={s.date}>
+                Дата визита
+                <input type="date" min={now?.day} {...field("date")} />
+              </label>
+              {error("date")}
+              <div className={s.shortcuts}>
+                {now &&
+                  [0, 1, 2, 3, 4].map((offset) => {
+                    const day = dayOffset(now.day, offset);
+                    return (
+                      <button
+                        key={day}
+                        type="button"
+                        aria-pressed={day === date}
+                        onClick={() => pickDate(day)}
+                      >
+                        <span>
+                          {["Сегодня", "Завтра"][offset] ||
+                            weekday.format(new Date(day))}
+                        </span>
+                        {day.slice(8)}.{day.slice(5, 7)}
+                      </button>
+                    );
+                  })}
+              </div>
+            </div>
+            <div role="group" aria-labelledby="slot-title">
+              <span className={s.label} id="slot-title">
+                Начало сеанса · Москва
+              </span>
               {times.length ? (
                 <div className={s.times}>
                   {times.map((t) => (
@@ -247,10 +168,10 @@ export default function Booking() {
                   ))}
                 </div>
               ) : (
-                <p>
+                <p role="status">
                   {unavailable
                     ? "На эту дату нет подходящего времени. Выберите другой день."
-                    : "Выберите услугу, мастера и дату, чтобы увидеть время."}
+                    : "Выберите дату визита."}
                 </p>
               )}
               {expired && !unavailable && (
@@ -259,16 +180,14 @@ export default function Booking() {
               {times.length > 0 && error("time")}
             </div>
           </fieldset>
-          <fieldset disabled={!now}>
-            <legend>
-              <span>03</span> Контакты
-            </legend>
-            <label>
+          <fieldset hidden={step !== 2} disabled={!now} aria-label={steps[2]}>
+            <p>Используйте тестовое имя и номер телефона.</p>
+            <label className={s.label}>
               Имя
               <input placeholder="Алексей" {...field("name")} />
               {error("name")}
             </label>
-            <label>
+            <label className={s.label}>
               Телефон
               <input
                 type="tel"
@@ -277,57 +196,60 @@ export default function Booking() {
               />
               {error("phone")}
             </label>
+            {expired && (
+              <p role="alert">
+                Время уже прошло. Вернитесь к выбору даты и времени.
+              </p>
+            )}
           </fieldset>
         </div>
-        <aside aria-label="Сведения о визите">
-          <h3>Ваш визит</h3>
-          <dl>
-            {[
-              ["Услуга", selected?.name],
-              ["Мастер", master?.name],
-              ["Дата", date?.split("-").reverse().join(".")],
-              ["Время", expired ? "" : time],
-              ["Длительность", selected && selected.minutes + " мин"],
-            ].map(([key, value]) => (
-              <div key={key}>
-                <dt>{key}</dt>
-                <dd>{value || "—"}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className={s.total}>
-            Итого <strong>{selected ? price(selected.price) : "—"}</strong>
+        {done && (
+          <div className={s.result} id="result" tabIndex={-1} role="status">
+            <CircleCheck size={48} />
+            <h3>Данные проверены</h3>
+            <p>
+              Запись не создана, время не зарезервировано. Тестовые контакты
+              очищены.
+            </p>
           </div>
-          <div role="status" id="result" tabIndex={-1}>
-            {done ? (
-              <p>
-                <CircleCheck size={18} /> Данные проверены. Запись не создана,
-                время не зарезервировано. Контакты очищены.
-              </p>
-            ) : unavailable || expired ? (
-              <p>Измените дату или время визита.</p>
-            ) : null}
-          </div>
+        )}
+        <Summary
+          compact={step === 0 && !done}
+          service={selected}
+          master={master}
+          date={date}
+          time={expired && !done ? "" : time}
+        />
+        <div className={s.actions}>
           {done ? (
             <button
-              key="reset"
               type="button"
-              className="primary"
-              onClick={() => {
-                reset(empty);
-                finish(false);
-                setNote("");
-                document.getElementById("booking")?.focus();
-              }}
+              key="reset"
+              className="outline"
+              onClick={restart}
             >
               Начать заново
             </button>
           ) : (
-            <button key="submit" className="primary" disabled={!now}>
-              Проверить данные <ArrowUpRight />
-            </button>
+            <>
+              {step > 0 && (
+                <button
+                  className={s.back}
+                  type="button"
+                  onClick={() => changeStep(step - 1)}
+                  aria-label="Назад"
+                >
+                  <ArrowLeft />
+                  <span>Назад</span>
+                </button>
+              )}
+              <button type="submit" className="primary" disabled={!now}>
+                {["Выбрать время", "К контактам", "Проверить данные"][step]}{" "}
+                <ArrowRight />
+              </button>
+            </>
           )}
-        </aside>
+        </div>
       </form>
     </>
   );

@@ -13,16 +13,31 @@ export function MobileMenu() {
     const sections = links.map((link) => document.querySelector(link.hash)!);
     function sync() {
       header.classList.toggle("scrolled", window.scrollY > 24);
+      const edge = header.offsetHeight + 10;
       sections.forEach((section, i) => {
         const { top, bottom } = section.getBoundingClientRect();
-        if (top <= 110 && bottom > 110)
+        if (top <= edge && bottom > edge)
           links[i].setAttribute("aria-current", "location");
         else links[i].removeAttribute("aria-current");
       });
     }
     sync();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("showPhoto");
+          observer.unobserve(entry.target);
+        }
+      }
+    });
+    document
+      .querySelectorAll("[data-reveal]")
+      .forEach((el) => observer.observe(el));
     window.addEventListener("scroll", sync, { passive: true });
-    return () => window.removeEventListener("scroll", sync);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", sync);
+    };
   }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   return (
@@ -85,10 +100,10 @@ function Controls({
   );
 }
 const slides = [
-  ["signature", "Барбер завершает укладку объёмной мужской стрижки"],
-  ["shave", "Мастер оформляет бороду ножницами"],
+  ["cut.webp", "Мастер ножницами прорабатывает силуэт стрижки у виска"],
+  ["shave.jpg", "Мастер оформляет бороду"],
 
-  ["room", "Кресла у зеркал в барбершопе"],
+  ["atelier.webp", "Зал с тремя креслами и арочными зеркалами"],
 ];
 export function HeroSlider() {
   const [index, set] = useState(0);
@@ -107,11 +122,11 @@ export function HeroSlider() {
               aria-hidden={i !== shown}
               data-slide={id}
               className={shown === i ? s.active : ""}
-              src={"/images/" + id + ".jpg"}
+              src={"/images/" + id}
               onLoad={() => {
                 remember((prev) => (prev.includes(i) ? prev : [...prev, i]));
               }}
-              sizes="(max-width:760px) 118vw, 95vw"
+              sizes="(max-width:760px) 210vw, 100vw"
               preload={i === 0}
               quality={85}
             />

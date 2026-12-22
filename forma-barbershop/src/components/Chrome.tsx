@@ -2,13 +2,19 @@ import Image from "next/image";
 import { ArrowUpRight, ArrowUp } from "lucide-react";
 import { nav, site, hours } from "@/data/content";
 import { MobileMenu, Share } from "./interactive";
+import Wordmark from "./Wordmark";
 
 function Logo() {
   return (
-    <a className="logo" href="#top" title="К началу страницы">
-      <Image src="/mark.svg" width={46} height={53} alt="" unoptimized />
+    <a
+      className="logo"
+      href="#top"
+      aria-label="Forma Barbershop — к началу страницы"
+    >
+      <Image src="/mark.svg" width={41} height={50} alt="" unoptimized />
       <span>
-        FORMA<small>Barbershop</small>
+        <Wordmark />
+        Barbershop
       </span>
     </a>
   );
@@ -45,7 +51,7 @@ export function Footer() {
         <div className="footTop">
           <Logo />
           <Navigation label="Разделы сайта" />
-          <a className="topLink" href="#top" aria-label="Наверх">
+          <a className="round" href="#top" aria-label="Наверх">
             <ArrowUp />
           </a>
         </div>

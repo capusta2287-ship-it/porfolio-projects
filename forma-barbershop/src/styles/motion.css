@@ -1,0 +1,79 @@
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes print {
+  from {
+    clip-path: inset(0 0 100%);
+    transform: translateY(14px);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover h1 svg {
+    animation: print 0.95s var(--ease);
+  }
+  .subtitle,
+  .cover p,
+  .cover a {
+    animation: rise 0.75s 0.2s backwards var(--ease);
+  }
+  .cover p {
+    animation-delay: 0.3s;
+  }
+  .cover a {
+    animation-delay: 0.4s;
+  }
+  .meta,
+  header .wrap {
+    animation: rise 0.7s var(--ease);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@keyframes uncover {
+  from {
+    clip-path: inset(0 0 16%);
+    opacity: 0.2;
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quotes figure[aria-hidden="false"],
+  .profile > div {
+    animation: rise 0.52s var(--ease);
+  }
+  .showPhoto {
+    animation: uncover 0.9s var(--ease);
+  }
+  @supports (animation-timeline: view()) {
+    @media (min-width: 981px) {
+      .panorama img {
+        animation: pan linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+}
+@keyframes pan {
+  from {
+    transform: translateY(-5%) scale(1.12);
+  }
+  to {
+    transform: translateY(5%) scale(1.12);
+  }
+}
