@@ -11,7 +11,7 @@ function Logo() {
       href="#top"
       aria-label="Forma Barbershop — к началу страницы"
     >
-      <Image src="/mark.svg" width={41} height={50} alt="" unoptimized />
+      <Image src="/mark.svg" width={50} height={44} alt="" unoptimized />
       <span>
         <Wordmark />
         Barbershop

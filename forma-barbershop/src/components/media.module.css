@@ -1,19 +1,16 @@
 .backdrop {
   position: absolute;
   inset: 0;
-  z-index: -1;
   overflow: hidden;
 }
 .backdrop img {
   opacity: 0;
-  object-position: 88% 40%;
+  object-position: 72% center;
   transition:
-    opacity 0.8s,
-    transform 1.4s var(--ease);
-  transform: scale(1.035);
-}
-.backdrop img[data-slide="shave.jpg"] {
-  object-position: center 25%;
+    opacity 0.82s,
+    transform 1.55s var(--ease);
+  transform: scale(1.075);
+  filter: saturate(0.6);
 }
 .backdrop img.active {
   opacity: 1;
@@ -23,66 +20,21 @@
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(
-      to bottom,
-      #090805c9,
-      transparent 23%,
-      transparent 68%,
-      #060604bf
-    ),
-    linear-gradient(to right, #080706b0, #080705a6 38%, transparent 62%);
-}
-.backdrop:has(.active:not(:first-child)):after {
-  background:
-    linear-gradient(#080706b0, transparent 26%, transparent 60%, #080706f2),
-    linear-gradient(90deg, #090806eb 10%, #090806bb 38%, #09080633 78%);
+  background: linear-gradient(transparent 62%, #020203bd);
 }
 .switcher {
   position: absolute;
-  right: calc((100% - var(--width)) / 2);
-  bottom: var(--rail);
+  right: 5%;
+  left: 5%;
+  bottom: 6%;
   z-index: 1;
 }
-@keyframes drift {
-  to {
-    translate: 0 11%;
-  }
+.switcher .controls span + i + span {
+  margin-right: auto;
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 981px) {
-    .backdrop {
-      animation: drift linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-    }
-  }
-}
-@media (max-width: 720px) {
-  .backdrop {
-    bottom: auto;
-    height: calc(100% - 205px);
-  }
-  .backdrop img {
-    object-position: 97% center;
-  }
-  .backdrop:after,
-  .backdrop:has(.active:not(:first-child)):after {
-    background: linear-gradient(
-      #090807bd,
-      transparent 22%,
-      transparent 45%,
-      #090807 94%
-    );
-  }
-  .switcher .controls span,
-  .switcher .controls i {
-    display: none;
-  }
-  .switcher .controls {
-    gap: 9px;
-    height: 50px;
-  }
+.switcher .controls i {
+  flex: 1;
+  max-width: 118px;
 }
 .controls {
   display: flex;
@@ -101,7 +53,7 @@
   content: "";
   height: 100%;
   width: calc(100% * var(--progress));
-  background: var(--gold);
+  background: var(--accent);
   transition: width 0.4s;
 }
 .controls span + i + span {
@@ -121,7 +73,7 @@
 }
 .controls button:hover,
 .close:hover {
-  border-color: var(--gold);
+  border-color: var(--accent);
 }
 .controls svg {
   width: 21px;
@@ -135,7 +87,7 @@
 .viewer {
   margin: auto;
   border: 0;
-  background: #11110f;
+  background: #101011;
   color: var(--ink);
 }
 .drawer::backdrop,
@@ -165,24 +117,25 @@
   justify-content: space-between;
   font-size: 18px;
   letter-spacing: 0.2em;
-  color: var(--gold);
+  color: var(--accent);
   margin-bottom: 26px;
 }
 .drawer a {
   display: block;
   border-top: 1px solid var(--line);
-  font: 500 clamp(26px, 4.2dvh, 38px)/1.6 var(--serif);
+  font: 500 clamp(26px, 4.2dvh, 38px)/1.6 var(--display);
+  letter-spacing: -0.05em;
   padding: 4px 0;
 }
 .drawer a:last-of-type {
-  color: var(--gold);
+  color: var(--accent);
 }
 .drawer p {
   margin-top: 24px;
   font-size: 14px;
 }
 .drawer a:hover {
-  color: var(--gold);
+  color: var(--accent);
 }
 .filter {
   display: flex;
@@ -195,8 +148,8 @@
   border-bottom: 1px solid transparent;
 }
 .filter button:is([aria-pressed="true"], :hover) {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .grid {
   display: grid;
@@ -209,7 +162,8 @@
   grid-column: span 4;
   overflow: hidden;
   aspect-ratio: 4/5;
-  background: #161411;
+  border-radius: 12px;
+  background: #141415;
   isolation: isolate;
 }
 .grid .wide {
@@ -218,10 +172,12 @@
 }
 .grid img,
 .viewer img {
-  filter: saturate(0.49) sepia(0.24) contrast(1.09) brightness(0.91);
+  filter: saturate(0.48) contrast(1.06) brightness(0.93);
 }
 .grid img {
-  transition: transform 0.65s cubic-bezier(0.22, 0.62, 0.34, 1);
+  transition:
+    transform 0.95s var(--ease),
+    filter 0.65s;
 }
 .grid button:after {
   content: "";
@@ -239,11 +195,12 @@
 }
 .grid span {
   left: 7%;
-  font: 500 clamp(20px, 1.8vw, 32px)/1 var(--serif);
+  font: 500 clamp(20px, 1.8vw, 32px)/1 var(--display);
   color: var(--ink);
   opacity: 0;
   transform: translateY(8px);
   transition: 0.35s;
+  letter-spacing: -0.035em;
   max-width: 70%;
   text-align: left;
 }
@@ -256,7 +213,8 @@
   filter: drop-shadow(0 1px 3px #000);
 }
 .grid button:is(:hover, :focus-visible) img {
-  transform: scale(1.045);
+  transform: scale(1.065);
+  filter: saturate(0.94);
 }
 .grid button:is(:hover, :focus-visible) span,
 .grid button:is(:hover, :focus-visible):after {
@@ -264,7 +222,7 @@
   transform: none;
 }
 .viewer p {
-  font: 500 26px/1.1 var(--serif);
+  font: 500 26px/1.1 var(--display);
   color: var(--ink);
   text-align: center;
   margin-top: 12px;
@@ -280,7 +238,7 @@
   touch-action: pan-y pinch-zoom;
 }
 .viewer img {
-  animation: reveal 0.25s ease;
+  animation: reveal 0.55s var(--ease);
   object-fit: contain;
 }
 .viewer .controls {
@@ -337,32 +295,36 @@
     transform: translateY(6px);
   }
 }
-.grid[data-filtered="true"] button {
-  animation: reveal 0.35s ease;
+.grid button {
+  animation: reveal 0.7s backwards var(--ease);
 }
-@media (min-width: 721px) and (max-width: 860px) {
-  .switcher .controls span,
-  .switcher .controls i {
-    display: none;
+.grid button:nth-child(3n + 2) {
+  animation-delay: 0.06s;
+}
+.grid button:nth-child(3n + 3) {
+  animation-delay: 0.12s;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .grid[data-filtered="false"] button {
+      animation: contactSheet linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
   }
 }
-@media (min-width: 721px) and (max-aspect-ratio: 11/10) {
-  .backdrop img {
-    object-position: 93% 40%;
+@keyframes contactSheet {
+  from {
+    clip-path: inset(0 0 15% 0);
+    opacity: 0.28;
+    translate: 0 20px;
   }
-  .backdrop:after {
-    background:
-      linear-gradient(
-        to bottom,
-        #090805ab,
-        transparent 23%,
-        transparent 66%,
-        #060604eb
-      ),
-      linear-gradient(to right, #080706ce, #080705a8 40%, transparent 78%);
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+    translate: 0 0;
   }
 }
-
 @media (min-width: 761px) {
   .grid[data-filtered="false"] button:nth-child(3),
   .grid[data-filtered="false"] button:nth-child(4) {

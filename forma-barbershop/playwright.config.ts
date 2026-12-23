@@ -15,7 +15,13 @@ export default defineConfig({
     screenshot: "only-on-failure",
     launchOptions: {
       executablePath: process.env.CHROMIUM_PATH,
-      args: ["--no-proxy-server"],
+      // Composite WebGL directly, including on headless CI machines.
+      args: [
+        "--no-proxy-server",
+        "--enable-gpu",
+        "--use-gl=angle",
+        "--use-angle=swiftshader",
+      ],
     },
   },
   webServer: {

@@ -17,7 +17,7 @@ export function Services() {
     <section id="services" className="paper">
       <div className="wrap block catalog">
         <div>
-          <h2>
+          <h2 data-reveal="copy">
             Услуги <em>и цены</em>
           </h2>
           <p>Выберите услугу, чтобы перейти к записи.</p>
@@ -34,7 +34,7 @@ export function Services() {
             ))}
           </div>
         </div>
-        <div className="pricelist">
+        <div className="pricelist" data-reveal="list">
           {services.map((item) => (
             <a
               key={item.id}
@@ -65,7 +65,7 @@ export function Barbers() {
   const person = barbers.find((b) => b.id === active)!;
   return (
     <section id="barbers" className="wrap block team">
-      <div className="people">
+      <div className="people" data-reveal="copy">
         <h2>Мастера</h2>
         <div role="group" aria-label="Профили мастеров">
           {barbers.map((b) => (
@@ -93,7 +93,7 @@ export function Barbers() {
           />
         ))}
       </div>
-      <div className="profile" aria-live="polite">
+      <div className="profile" data-reveal="copy" aria-live="polite">
         <div key={active}>
           <span>
             <b>{person.experience}</b> лет в профессии

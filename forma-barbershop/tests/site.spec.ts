@@ -61,10 +61,9 @@ test("hero, team, gallery keyboard controls, reviews and internal links", async 
   expect(invalid).toBe(0);
   for (const id of ["shave.jpg", "atelier.webp", "cut.webp"]) {
     await button(page, "Следующее фото").click();
-    await expect(page.locator(".hero img[aria-hidden=false]")).toHaveAttribute(
-      "data-slide",
-      id,
-    );
+    await expect(
+      page.locator(".journal img[aria-hidden=false]"),
+    ).toHaveAttribute("data-slide", id);
   }
   await button(page, "Предыдущее фото").click();
   for (const master of barbers) {
@@ -215,12 +214,14 @@ test("responsive layout, images, standard and reduced motion", async ({
     [390, 844],
     [430, 932],
     [720, 900],
+    [800, 600],
     [768, 1024],
     [900, 768],
     [1024, 768],
     [1280, 720],
     [1440, 900],
     [1920, 1080],
+    [2560, 1080],
   ]) {
     await page.setViewportSize({ width, height });
     await page.evaluate(
@@ -292,4 +293,98 @@ test("an expired time cannot pass the last step", async ({ page }) => {
   await expect(page.locator("#step-title")).toHaveText("Дата и время");
   await expect(page.locator("input[value='10:00']")).toHaveCount(0);
   await expect(page.locator("#result")).toHaveCount(0);
+});
+
+test.describe("3D studio", () => {
+  test("rotate tools, switch model without replacing the canvas, then select a service", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("select")).toBeEnabled();
+    await page.locator(".exhibit").click();
+    const viewer = page.getByRole("dialog", { name: "Инструменты мастера" });
+    const canvas = viewer.locator("canvas[data-ready]");
+    await expect(canvas).toBeVisible({ timeout: 20000 });
+    await canvas.press("Home");
+    // Wait until the GPU compositor has presented the first stable frame.
+    let initial = await canvas.screenshot();
+    await expect
+      .poll(
+        async () => {
+          const next = await canvas.screenshot();
+          const stable = initial.equals(next);
+          initial = next;
+          return stable;
+        },
+        { timeout: 10000 },
+      )
+      .toBe(true);
+    await canvas.press("ArrowRight");
+    await expect
+      .poll(async () => initial.equals(await canvas.screenshot()))
+      .toBe(false);
+    await canvas.press("Home");
+    await expect
+      .poll(async () => initial.equals(await canvas.screenshot()))
+      .toBe(true);
+    const box = (await canvas.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.45);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.62, {
+      steps: 4,
+    });
+    await page.mouse.up();
+    await expect
+      .poll(async () => initial.equals(await canvas.screenshot()))
+      .toBe(false);
+    const original = await canvas.elementHandle();
+    for (const name of [
+      "Опасная бритва",
+      "Помазок",
+      "Ножницы",
+      "Опасная бритва",
+    ]) {
+      await viewer.getByLabel("Следующий инструмент").click();
+      await expect(viewer.locator("h2")).toHaveText(name);
+      expect(await original!.evaluate((el) => el.isConnected)).toBe(true);
+    }
+    await viewer.getByRole("link", { name: /Королевское бритьё/ }).click();
+    await expect(viewer).toBeHidden();
+    await expect(page).toHaveURL(/\?service=shave#booking$/);
+    await expect(page.locator("select")).toHaveValue("shave");
+  });
+});
+test("mobile studio keeps posters and service links available without WebGL", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = new Proxy(
+      HTMLCanvasElement.prototype.getContext,
+      {
+        apply(fn, canvas, args) {
+          if (args[0] === "webgl2") return null;
+          return Reflect.apply(fn, canvas, args);
+        },
+      },
+    );
+  });
+  await page.goto("/");
+  await expect(page.locator("select")).toBeEnabled();
+  await page.locator(".exhibit").click();
+  const viewer = page.getByRole("dialog", { name: "Инструменты мастера" });
+  await expect(viewer.getByRole("status")).toHaveText("Статичный вид", {
+    timeout: 15000,
+  });
+  await viewer.getByLabel("Предыдущий инструмент").click();
+  await expect(viewer.locator("h2")).toHaveText("Помазок");
+  await expect(viewer.getByRole("link")).toHaveAttribute(
+    "href",
+    "?service=trim#booking",
+  );
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".exhibit")).toBeFocused();
+  await page.locator(".exhibit").click();
+  await viewer.getByRole("link").click();
+  await expect(page.locator("select")).toHaveValue("trim");
 });

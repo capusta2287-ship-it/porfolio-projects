@@ -11,17 +11,37 @@ export function MobileMenu() {
       header.querySelectorAll<HTMLAnchorElement>("nav a"),
     );
     const sections = links.map((link) => document.querySelector(link.hash)!);
+    let active = -1;
     function sync() {
       header.classList.toggle("scrolled", window.scrollY > 24);
       const edge = header.offsetHeight + 10;
-      sections.forEach((section, i) => {
+      const next = sections.findIndex((section) => {
         const { top, bottom } = section.getBoundingClientRect();
-        if (top <= edge && bottom > edge)
-          links[i].setAttribute("aria-current", "location");
-        else links[i].removeAttribute("aria-current");
+        return top <= edge && bottom > edge;
       });
+      if (next === active) return;
+      links[active]?.removeAttribute("aria-current");
+      links[next]?.setAttribute("aria-current", "location");
+      active = next;
     }
     sync();
+    const hero = document.querySelector<HTMLElement>(".hero")!;
+    const tracking = matchMedia(
+      "(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine)",
+    );
+    function follow(event: PointerEvent) {
+      if (!tracking.matches) return;
+      const rect = hero.getBoundingClientRect();
+      hero.style.setProperty(
+        "--pan",
+        ((event.clientX - rect.left) / rect.width - 0.5).toFixed(3),
+      );
+    }
+    function reset() {
+      hero.style.removeProperty("--pan");
+    }
+    hero.addEventListener("pointermove", follow);
+    hero.addEventListener("pointerleave", reset);
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
@@ -34,9 +54,13 @@ export function MobileMenu() {
       .querySelectorAll("[data-reveal]")
       .forEach((el) => observer.observe(el));
     window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
     return () => {
       observer.disconnect();
+      hero.removeEventListener("pointermove", follow);
+      hero.removeEventListener("pointerleave", reset);
       window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
     };
   }, []);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -105,7 +129,7 @@ const slides = [
 
   ["atelier.webp", "Зал с тремя креслами и арочными зеркалами"],
 ];
-export function HeroSlider() {
+export function JournalSlider() {
   const [index, set] = useState(0);
   const [loaded, remember] = useState<number[]>([0]);
   const [last, save] = useState(0);
@@ -126,8 +150,8 @@ export function HeroSlider() {
               onLoad={() => {
                 remember((prev) => (prev.includes(i) ? prev : [...prev, i]));
               }}
-              sizes="(max-width:760px) 210vw, 100vw"
-              preload={i === 0}
+              sizes="(max-width:760px) 100vw, 54vw"
+
               quality={85}
             />
           ) : null,
@@ -160,7 +184,7 @@ export function Gallery() {
     set((i) => (i + n + visible.length) % visible.length);
   return (
     <>
-      <div className="sectionTop">
+      <div className="sectionTop" data-reveal="copy">
         <h2>
           Наши <em>работы</em>
         </h2>
@@ -179,7 +203,7 @@ export function Gallery() {
           ))}
         </div>
       </div>
-      <div className={s.grid} data-filtered={category !== "Все"}>
+      <div key={category} className={s.grid} data-filtered={category !== "Все"}>
         {visible.map(({ id, alt, title, focus, wide }, i) => (
           <button
             key={id}

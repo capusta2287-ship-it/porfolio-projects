@@ -8,57 +8,47 @@ import {
   MoveRight,
 } from "lucide-react";
 import { site, hours } from "@/data/content";
-import { Gallery } from "@/components/interactive";
+import { Gallery, JournalSlider } from "@/components/interactive";
 import { Header, Footer } from "@/components/Chrome";
 import Testimonials from "@/components/Testimonials";
 import Booking from "@/features/Booking";
 
 import { Barbers, Services } from "@/components/Catalog";
-import Seal from "@/components/Seal";
+
 import Hero from "@/components/Hero";
 function About() {
+  const opening =
+    "Хорошая стрижка держит форму и после того, как вы вышли из кресла.";
   return (
-    <section id="about" className="wrap block about">
-      <div className="interior">
-        <div data-reveal>
-          <Image
-            fill
-            sizes="(max-width:760px) 72vw, 35vw"
-            loading="eager"
-            fetchPriority="low"
-            src="/images/chairs.jpg"
-            alt="Ряд кресел из тёмной кожи у зеркал"
-          />
+    <section id="about" className="about wrap block">
+      <h2 className="statement">
+        {opening.split(" ").map((word, i) => (
+          <span key={i} style={{ "--word": i } as React.CSSProperties}>
+            {word}{" "}
+          </span>
+        ))}
+      </h2>
+      <div className="spread">
+        <div className="aboutCopy" data-reveal="copy">
+          <h3>
+            Форма <em>на каждый день</em>
+          </h3>
+          <p>
+            Мы начинали с двух кресел на Петровке. С тех пор каждый визит
+            начинаем с разговора. Выясняем, как вы носите волосы, сколько
+            времени тратите на укладку и что хочется изменить.
+          </p>
+          <p>
+            Подбираем длину с учётом роста волос, а в конце показываем, как
+            повторить укладку дома.
+          </p>
+          <a className="textlink" href="#barbers">
+            Познакомиться с мастерами <MoveRight />
+          </a>
         </div>
-        <div data-reveal>
-          <Image
-            fill
-            sizes="(max-width:760px) 42vw, 21vw"
-            src="/images/tools.jpg"
-            alt="Бритва и помазок на столе мастера"
-          />
+        <div className="journal" data-reveal>
+          <JournalSlider />
         </div>
-        <Seal />
-      </div>
-      <div className="aboutCopy">
-        <h2>
-          Форма <em>на каждый день</em>
-        </h2>
-        <p className="lead">
-          Хорошая стрижка держит форму и после того, как вы вышли из кресла.
-        </p>
-        <p>
-          Мы начинали с двух кресел на Петровке. С тех пор каждый визит начинаем
-          с разговора. Выясняем, как вы носите волосы, сколько времени тратите
-          на укладку и что хочется изменить.
-        </p>
-        <p>
-          Подбираем длину с учётом роста волос, а в конце показываем, как
-          повторить укладку дома.
-        </p>
-        <a className="textlink" href="#barbers">
-          Познакомиться с мастерами <MoveRight />
-        </a>
       </div>
     </section>
   );
@@ -66,7 +56,7 @@ function About() {
 function Contacts() {
   return (
     <section id="contacts" className="wrap block contacts">
-      <div>
+      <div data-reveal="copy">
         <h2>
           На <em>Петровке</em>
         </h2>
@@ -96,6 +86,7 @@ function Contacts() {
       </div>
       <a
         className="map"
+        data-reveal
         href={site.map}
         aria-label="FORMA Схема района — показать Петровку, 20 на Яндекс Картах"
         target="_blank"
@@ -103,7 +94,7 @@ function Contacts() {
       >
         <Image src="/area.svg" alt="" fill unoptimized />
         <span>
-          <Image src="/mark.svg" width={32} height={38} alt="" unoptimized />
+          <Image src="/mark.svg" width={50} height={44} alt="" unoptimized />
           FORMA
         </span>
         <small>
@@ -145,7 +136,7 @@ export default function Page() {
         </figure>
         <section className="reserve" id="booking" tabIndex={-1}>
           <div className="wrap block">
-            <h2>
+            <h2 data-reveal="copy">
               Онлайн-<em>запись</em>
             </h2>
             <Booking />

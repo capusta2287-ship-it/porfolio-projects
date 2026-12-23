@@ -1,39 +1,48 @@
+import Image from "next/image";
 import { ArrowUpRight, ArrowDown, MapPin, Clock3 } from "lucide-react";
 import { site, hours } from "@/data/content";
 import Wordmark from "./Wordmark";
-import { HeroSlider } from "./interactive";
+import Showcase from "./tools/Showcase";
 
 export default function Hero() {
   return (
     <section className="hero" aria-label="Барбершоп Forma">
-      <HeroSlider />
       <div className="wrap stage">
+        <h1 aria-label="Forma Barbershop" className="masthead">
+          <Wordmark />
+          <span aria-hidden>®</span>
+        </h1>
+        <div className="bust">
+          <Image
+            alt="Чёрный скульптурный портрет с текстурной стрижкой и оформленной бородой"
+            src="/images/forma.webp"
+            width={1122}
+            height={1402}
+            unoptimized
+            preload
+          />
+        </div>
         <div className="cover">
-          <h1 aria-label="Forma Barbershop">
-            <Wordmark />
-            <span className="subtitle">Barbershop</span>
-          </h1>
           <p>
-            Мужские стрижки и уход за бородой
-            <br />в самом сердце Москвы
+            Мужские стрижки
+            <br />и уход за бородой
           </p>
           <a className="primary" href="#booking">
             Записаться онлайн <ArrowUpRight />
           </a>
         </div>
-        <div className="meta">
-          <a href="#contacts">
-            <MapPin />
-            {site.address}
-          </a>
-          <span>
-            <Clock3 />
-            {hours}
-          </span>
-        </div>
+        <Showcase />
+        <a className="meta" href="#contacts">
+          <MapPin />
+          {site.address}
+        </a>
         <a className="down" href="#about" aria-label="О барбершопе">
           <ArrowDown />
         </a>
+        <span className="hours">
+          <Clock3 />
+          {hours}
+        </span>
       </div>
     </section>
   );

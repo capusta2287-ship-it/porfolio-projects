@@ -1,6 +1,4 @@
 import "@fontsource-variable/manrope";
-import "@fontsource/cormorant-garamond/500.css";
-import "@fontsource/cormorant-garamond/500-italic.css";
 import "@/styles/base.css";
 const title = "FORMA — мужские стрижки и уход за бородой в Москве";
 const description =
