@@ -1,8 +1,21 @@
 import { type PointerEvent, useId, useMemo, useLayoutEffect, useRef, useState } from "react"
-import { ChevronDown, ArrowUpRight } from "lucide-react"
+import {
+  ChevronDown,
+  ArrowUpRight,
+  UsersRound,
+  Wallet,
+  ChartNoAxesCombined,
+  TrendingDown,
+  Banknote,
+  Clock,
+  CalendarX2,
+  ChartColumn,
+  ChartSpline,
+} from "lucide-react"
 import { Delta, Figure } from "./Revenue"
 import { series, summary, previous } from "../../shared/stats"
-import { dayCount, type Status } from "../../shared/model"
+import { financialSeries, financials } from "../../shared/finance"
+import { addDays, dayCount, type Status } from "../../shared/model"
 import { money, number, shortDate, useCRM } from "../lib"
 import { Popover } from "./ui"
 
@@ -52,102 +65,81 @@ function Spark({ values }: { values: number[] }) {
     </svg>
   )
 }
-export function Metrics() {
-  const { data, period } = useCRM()
-  const now = summary(data, period),
-    before = summary(data, previous(period))
-  const steps = series(data, period, Math.ceil(dayCount(period) / 14))
-  const cards = [
-    ["revenue", "Выручка"],
-    ["done", "Выполнено услуг"],
-    ["average", "Средний чек"],
-    ["cancelled", "Отмены"],
-  ] as const
+
+const indicators = {
+  sales: ["Выручка", Wallet],
+  profit: ["Прибыль", ChartNoAxesCombined],
+  expenses: ["Расходы", TrendingDown],
+  clients: ["Клиенты", UsersRound],
+  income: ["Доходы", Banknote],
+  revenue: ["Выручка услуг", Wallet],
+  done: ["Выполнено услуг", Clock],
+  average: ["Средний чек", Banknote],
+  cancelled: ["Отмены", CalendarX2],
+} as const
+const layouts = {
+  dashboard: ["sales", "profit", "expenses", "clients"],
+  finance: ["income", "expenses", "profit", "sales"],
+  analytics: ["revenue", "done", "average", "cancelled"],
+} as const
+export function Metrics({ variant = "analytics" }: { variant?: keyof typeof layouts }) {
+  const { data, period, go } = useCRM()
+  const snapshot = (p: typeof period) => ({ ...summary(data, p), ...financials(data, p) })
+  const now = snapshot(period),
+    before = snapshot(previous(period))
+  const interval = Math.ceil(dayCount(period) / 16)
+  const cash = financialSeries(data, period, interval)
+  const points = series(data, period, interval).map((v, i) => ({ ...v, ...cash[i] }))
   return (
-    <div className="card finance-metrics">
-      {cards.map(([key, title]) => (
-        <article key={key} className={"metric metric-" + key}>
-          <span>{title}</span>
-          <Figure currency={key === "average" || key === "revenue"} value={now[key]} />
-          <div>
-            <Delta value={now[key]} prior={before[key]} inverse={key === "cancelled"} />
-            {steps.length > 1 && <Spark values={steps.map((s) => s[key])} />}
-          </div>
-        </article>
-      ))}
-    </div>
+    <section className="card finance-metrics" aria-label="Сравнение с предыдущим периодом">
+      {layouts[variant].map((key) => {
+        const [label, Icon] = indicators[key]
+        const currency = ["sales", "profit", "expenses", "income", "revenue", "average"].includes(key)
+        const destination = key === "clients" ? "clients" : "finance"
+        return (
+          <article key={key} className={"metric metric-" + key + (key === "sales" ? " income" : "")}>
+            <span>
+              <Icon size={16} />
+              {label}
+            </span>
+            <Figure currency={currency} value={now[key]} />
+            <div>
+              <Delta
+                value={now[key]}
+                prior={before[key]}
+                inverse={key === "cancelled" || key === "expenses"}
+              />
+              {points.length > 1 && <Spark values={points.map((v) => v[key])} />}
+            </div>
+            {variant === "dashboard" && (
+              <button
+                className="hero-label"
+                aria-label={"Подробнее · " + label}
+                onClick={() => go(destination)}
+              />
+            )}
+          </article>
+        )
+      })}
+    </section>
   )
 }
-function Column({
-  x,
-  y,
-  base,
-  width,
-  active,
-}: {
-  x: number
-  y: number
-  base: number
-  width: number
-  active: boolean
-}) {
-  const depth = Math.min(5, width * 0.32)
-  if (y >= base) return null
-  const shift = depth * 0.76
-  const left = x - width / 2,
-    right = x + width / 2
-  return (
-    <g className={"column" + (active ? " hot" : "")}>
-      <rect x={left} y={y} width={width} height={base - y} fill="var(--front)" />
-      <path
-        d={
-          "M" +
-          left +
-          " " +
-          y +
-          "l" +
-          depth +
-          " " +
-          -shift +
-          "h" +
-          width +
-          "l" +
-          -depth +
-          " " +
-          shift +
-          "Z"
-        }
-        fill="var(--top)"
-      />
-      <path
-        d={
-          "M" +
-          right +
-          " " +
-          y +
-          "l" +
-          depth +
-          " " +
-          -shift +
-          "V" +
-          (base - shift) +
-          "l" +
-          -depth +
-          " " +
-          shift +
-          "Z"
-        }
-        fill="var(--edge)"
-      />
-    </g>
-  )
+const modes = {
+  sales: "Динамика выручки",
+  income: "Динамика доходов",
+  profit: "Динамика прибыли",
+  expenses: "Динамика расходов",
+  orders: "Количество заказов",
+  count: "Активность записей",
+  revenue: "Выручка от услуг",
 }
+type Metric = keyof typeof modes
 function niceMax(value: number) {
   if (value <= 4) return 4
   const quantum = 10 ** Math.floor(Math.log10(value / 4))
   return Math.ceil(value / 4 / quantum) * quantum * 4
 }
-function Plot({ metric, step }: { metric: "count" | "revenue"; step: number }) {
+function Plot({ metric, step, columns }: { metric: Metric; step: number; columns: boolean }) {
   const { data, period } = useCRM()
   const ref = useRef<HTMLDivElement>(null)
   const [{ width, height }, resize] = useState({ width: 600, height: 230 })
@@ -162,33 +154,42 @@ function Plot({ metric, step }: { metric: "count" | "revenue"; step: number }) {
     observer.observe(ref.current!)
     return () => observer.disconnect()
   }, [])
-  const [current, past] = useMemo(
-    () => [series(data, period, step), series(data, previous(period), step)],
-    [data, period, step],
-  )
-  const max = niceMax(Math.max(...[...current, ...past].map((s) => s[metric])))
-  const columns = metric === "count"
-  const top = 24,
-    h = height - top - 30,
-    left = metric === "count" ? 43 : 54,
-    right = width - (columns ? 25 : 15),
+  const [current, past] = useMemo(() => {
+    return [period, previous(period)].map((p) => {
+      const cash = financialSeries(data, p, step)
+      return series(data, p, step).map((v, i) => ({ ...v, ...cash[i] }))
+    })
+  }, [data, period, step])
+  const values = [...current, ...past].map((s) => s[metric])
+  const min = Math.min(0, ...values)
+  const span = niceMax(Math.max(0, ...values) - min)
+  const lower = min < 0 ? Math.floor(min / (span / 4)) * (span / 4) : 0
+  const divisions = lower + span < Math.max(...values) ? 5 : 4
+  const max = (divisions * span) / 4
+  const count = metric === "count" || metric === "orders"
+  const top = 30,
+    h = height - top - 33,
+    left = count ? 30 : width < 360 ? 48 : 60,
+    right = width - (columns ? 22 : 14),
     len = current.length
   const x = (i: number) => (len === 1 ? (left + right) / 2 : left + (i * (right - left)) / (len - 1))
-  const y = (v: number) => top + h - (h * v) / max
-  const columnWidth = Math.min(36, ((right - left) / len) * 0.56)
+  const y = (v: number) => top + h - (h * (v - lower)) / max
+  const columnWidth = Math.min(32, ((right - left) / len) * 0.6)
   const points = (s: typeof current): Point[] => s.map((v, i) => [x(i), y(v[metric])])
   const labels = Math.min(len, Math.max(2, Math.floor((right - left) / 75) + 1))
   const labelSet = new Set(
     Array.from({ length: labels }, (_, i) => Math.round((i * (len - 1)) / (labels - 1 || 1))),
   )
-  const tick = (v: number) =>
-    v >= 1e9
-      ? number(v / 1e9) + " млрд"
-      : v >= 1e6
-        ? number(v / 1e6) + " млн"
-        : v >= 1000
-          ? number(v / 1000) + " тыс."
-          : number(v)
+  const tick = (v: number): string =>
+    v < 0
+      ? "−" + tick(-v)
+      : v >= 1e9
+        ? number(v / 1e9) + " млрд"
+        : v >= 1e6
+          ? number(v / 1e6) + " млн"
+          : v >= 1000
+            ? number(+(v / 1000).toFixed(1)) + " тыс."
+            : number(v)
   const focus = current.reduce((best, p, i) => (p[metric] > current[best][metric] ? i : best), 0)
   const tip =
     hover === null
@@ -200,7 +201,13 @@ function Plot({ metric, step }: { metric: "count" | "revenue"; step: number }) {
     const offset = e.clientX - e.currentTarget.getBoundingClientRect().left
     setHover(Math.round(((offset - left) / (right - left)) * (len - 1)))
   }
-  const fmt = metric === "count" ? number : money
+  const fmt = count ? number : money
+  function bucketLabel(date: string, end: string) {
+    const last = addDays(date, step - 1)
+    return step === 1 || date === end
+      ? shortDate(date)
+      : shortDate(date) + " – " + shortDate(last > end ? end : last)
+  }
   const id = useId()
   return (
     <div
@@ -235,18 +242,18 @@ function Plot({ metric, step }: { metric: "count" | "revenue"; step: number }) {
             <stop offset="1" stopColor="var(--signal)" stopOpacity=".015" />
           </linearGradient>
         </defs>
-        {[0, 1, 2, 3, 4].map((i) => (
+        {Array.from({ length: divisions + 1 }, (_, i) => i).map((i) => (
           <g key={i}>
             <line
               x1={left}
               x2={right}
-              y1={y((i * max) / 4)}
-              y2={y((i * max) / 4)}
-              stroke="#e7e6e2"
-              strokeDasharray={i ? "4 4" : ""}
+              y1={y(lower + (i * span) / 4)}
+              y2={y(lower + (i * span) / 4)}
+              stroke="#e3e8ec"
+              strokeDasharray={lower + (i * span) / 4 ? "4 4" : ""}
             />
-            <text x={left - 11} y={y((i * max) / 4) + 4} textAnchor="end">
-              {tick((i * max) / 4)}
+            <text x={left - 11} y={y(lower + (i * span) / 4) + 4} textAnchor="end">
+              {tick(lower + (i * span) / 4)}
             </text>
           </g>
         ))}
@@ -270,10 +277,10 @@ function Plot({ metric, step }: { metric: "count" | "revenue"; step: number }) {
                 key={i}
                 x={x(0) - 52 + i * 56}
                 width="48"
-                height={h + top - y(s[metric])}
-                y={y(s[metric])}
+                height={Math.abs(y(0) - y(s[metric]))}
+                y={Math.min(y(0), y(s[metric]))}
                 rx="5"
-                fill={i ? (columns ? "var(--ink)" : "var(--signal)") : "#c4c4bf"}
+                fill={i ? "var(--signal)" : "#bbc7d7"}
               />
             ))}
           </>
@@ -281,25 +288,28 @@ function Plot({ metric, step }: { metric: "count" | "revenue"; step: number }) {
           <>
             {columns ? (
               current.map((item, i) => (
-                <Column
+                <rect
                   key={item.date}
-                  x={x(i)}
-                  y={y(item.count)}
-                  base={y(0)}
+                  className={"column" + (tip === i ? " hot" : "")}
+                  x={x(i) - columnWidth / 2}
                   width={columnWidth}
-                  active={tip === i}
+                  y={Math.min(y(0), y(item[metric]))}
+                  height={Math.abs(y(0) - y(item[metric]))}
+                  rx={Math.min(columnWidth / 3, 4)}
+                  fill="var(--signal)"
+                  opacity={tip === i ? 1 : 0.6}
                 />
               ))
             ) : (
               <path
                 fill={"url(#" + id + ")"}
-                d={curve(points(current)) + "L" + right + " " + (h + top) + "H" + left + "Z"}
+                d={curve(points(current)) + "L" + right + " " + y(0) + "H" + left + "Z"}
               />
             )}
             <path
               fill="none"
               d={curve(points(past))}
-              stroke="#b6b6b0"
+              stroke="#aab7ca"
               strokeWidth="1.7"
               strokeDasharray="5 5"
               strokeLinecap="round"
@@ -355,11 +365,11 @@ function Plot({ metric, step }: { metric: "count" | "revenue"; step: number }) {
         <div
           role="status"
           className="tooltip"
-          style={{ left: Math.max(0, Math.min(width - 170, x(tip) - 85)) }}
+          style={{ left: Math.max(0, Math.min(width - 225, x(tip) - 112)) }}
         >
-          {[current[tip], past[tip]].map((s) => (
+          {[current[tip], past[tip]].map((s, i) => (
             <div key={s.date}>
-              <span>{shortDate(s.date)}</span>
+              <span>{bucketLabel(s.date, i === 0 ? period.to : previous(period).to)}</span>
               <b>{fmt(s[metric])}</b>
             </div>
           ))}
@@ -368,62 +378,87 @@ function Plot({ metric, step }: { metric: "count" | "revenue"; step: number }) {
     </div>
   )
 }
-export function Trend({ fixed }: { fixed?: "count" | "revenue" }) {
-  const [mode, set] = useState<"count" | "revenue">(fixed ?? "revenue")
+export function Trend({ fixed, start = "sales" }: { fixed?: Metric; start?: Metric }) {
+  const [mode, set] = useState<Metric>(fixed ?? start)
   const { period } = useCRM()
   const [group, select] = useState(1)
+  const [chart, style] = useState<"line" | "bars" | null>(null)
   const step = Math.max(dayCount(period) > 100 ? 7 : 1, group)
-  const names = { revenue: "Динамика выручки", count: "Активность записей" }
+  const columns = chart ? chart === "bars" : mode === "count" || mode === "orders"
   return (
     <section className={"card chart chart-" + mode}>
       <div className="section-head">
         {fixed ? (
-          <h2>{names[mode]}</h2>
+          <h2>{modes[mode]}</h2>
         ) : (
           <Popover
             className="chart-name"
             align="left"
             label={
               <>
-                {names[mode]}
+                {modes[mode]}
                 <ChevronDown size={16} />
               </>
             }
           >
             {(close) => (
               <>
-                {(["revenue", "count"] as const).map((m) => (
+                {(Object.keys(modes) as Metric[]).map((m) => (
                   <button
                     key={m}
+                    aria-pressed={mode === m}
                     onClick={() => {
                       set(m)
+                      style(null)
                       close()
                     }}
                   >
-                    {names[m]}
+                    {modes[m]}
                   </button>
                 ))}
               </>
             )}
           </Popover>
         )}
-        <select
-          aria-label="Интервал графика"
-          className="small"
-          value={step}
-          onChange={(e) => select(+e.target.value)}
-        >
-          <option value="1" disabled={dayCount(period) > 100}>
-            По дням
-          </option>
-          <option value="7">По неделям</option>
-        </select>
+        <div className="inline plot-tools">
+          <select
+            aria-label="Интервал графика"
+            className="small"
+            value={step}
+            onChange={(e) => select(+e.target.value)}
+          >
+            <option value="1" disabled={dayCount(period) > 100}>
+              По дням
+            </option>
+            <option value="7">По неделям</option>
+          </select>
+          {dayCount(period) > step && (
+            <div className="segmented">
+              <button
+                aria-pressed={!columns}
+                aria-label="Линия"
+                className={!columns ? "selected" : ""}
+                onClick={() => style("line")}
+              >
+                <ChartSpline size={16} />
+              </button>
+              <button
+                aria-pressed={columns}
+                aria-label="Столбцы"
+                className={columns ? "selected" : ""}
+                onClick={() => style("bars")}
+              >
+                <ChartColumn size={16} />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
       <div className="legend">
         <span>Текущий период</span>
         <span>Предыдущий период</span>
       </div>
-      <Plot key={mode + step + period.from + period.to} metric={mode} step={step} />
+      <Plot key={mode + step + period.from + period.to} metric={mode} step={step} columns={columns} />
     </section>
   )
 }

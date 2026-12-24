@@ -12,6 +12,8 @@ import {
   businessTime,
   scheduleIssue,
   digits,
+  preferences,
+  orderStates,
 } from "../shared/model.ts"
 import {
   bookingSchema,
@@ -20,11 +22,14 @@ import {
   serviceSchema,
   settingsSchema,
   demoSchema,
+  orderSchema,
+  entrySchema,
   Problem,
 } from "./validation.ts"
-import { seed } from "./seed.ts"
+import { seed, seedTrade } from "./seed.ts"
 
 const defaults: Settings = {
+  ...preferences,
   name: "FORMA Barbershop",
   phone: "+7 (000) 555-20-20",
   email: "studio@example.com",
@@ -53,9 +58,39 @@ export function connect(file: string) {
  CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT NOT NULL,title TEXT NOT NULL,detail TEXT NOT NULL,at INTEGER NOT NULL,clientId INTEGER REFERENCES clients(id) ON DELETE CASCADE);
  `)
   transaction(db, () => {
-    if (!db.prepare("SELECT id FROM config").get()) {
+    const legacy = !db.prepare("SELECT 1 FROM pragma_table_info('clients') WHERE name='status'").get()
+    if (legacy)
+      db.exec(
+        "ALTER TABLE clients ADD COLUMN status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','regular','vip','inactive'))",
+      )
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS orders(
+        id INTEGER PRIMARY KEY AUTOINCREMENT, clientId INTEGER REFERENCES clients(id) ON DELETE SET NULL,
+        title TEXT NOT NULL,price INTEGER NOT NULL CHECK(price>0),
+        status TEXT NOT NULL CHECK(status IN ('new','processing','completed','cancelled')),
+        created TEXT NOT NULL, completed TEXT, notes TEXT NOT NULL,
+        CHECK((status='completed' AND completed IS NOT NULL AND completed>=created) OR (status!='completed' AND completed IS NULL))
+      );
+      CREATE INDEX IF NOT EXISTS orders_date ON orders(created);
+      CREATE TABLE IF NOT EXISTS entries(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,type TEXT NOT NULL CHECK(type IN ('income','expense')),
+        title TEXT NOT NULL,category TEXT NOT NULL,amount INTEGER NOT NULL CHECK(amount>0),date TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS entries_date ON entries(date);
+    `)
+    const config = db.prepare("SELECT revision FROM config").get()
+    if (!config) {
       db.prepare("INSERT INTO config VALUES(1,1,?)").run(JSON.stringify(defaults))
       seed(db)
+    } else if (legacy) {
+      // Only expand an untouched sample. Edited databases gain empty tables.
+      if (
+        config.revision === 1 &&
+        db.prepare("SELECT count(*) n FROM clients WHERE email LIKE 'client%@example.com'").get()?.n ===
+          186
+      )
+        seedTrade(db)
+      db.exec("UPDATE config SET revision=revision+1")
     }
   })
   return db
@@ -75,9 +110,11 @@ export function loadData(db: DatabaseSync): Data {
   const config = db.prepare("SELECT * FROM config").get()!
   return {
     revision: Number(config.revision),
-    settings: JSON.parse(String(config.settings)),
+    settings: { ...preferences, ...JSON.parse(String(config.settings)) },
+    orders: db.prepare("SELECT * FROM orders ORDER BY created DESC,id DESC").all() as Data["orders"],
+    entries: db.prepare("SELECT * FROM entries ORDER BY date DESC,id DESC").all() as Data["entries"],
     clients: db
-      .prepare("SELECT id,name,email,phone,notes,created FROM clients ORDER BY id DESC")
+      .prepare("SELECT id,name,email,phone,notes,created,status FROM clients ORDER BY id DESC")
       .all() as Data["clients"],
     services: db
       .prepare("SELECT * FROM services ORDER BY id")
@@ -159,11 +196,73 @@ export function change(
       )
     }
     switch (resource) {
+      case "orders": {
+        const old = id ? find(data.orders, id) : undefined
+        if (old?.clientId === null) throw new Problem("Архивный заказ доступен только для чтения.")
+        const input = orderSchema.parse(body)
+        const client = find(data.clients, input.clientId)
+        const values = [
+          input.clientId,
+          input.title,
+          input.price,
+          input.status,
+          input.created,
+          input.completed,
+          input.notes,
+        ]
+        if (id)
+          db.prepare(
+            "UPDATE orders SET clientId=?,title=?,price=?,status=?,created=?,completed=?,notes=? WHERE id=?",
+          ).run(...values, id)
+        else
+          db.prepare(
+            "INSERT INTO orders(clientId,title,price,status,created,completed,notes) VALUES(?,?,?,?,?,?,?)",
+          ).run(...values)
+        log(
+          "orders",
+          !old
+            ? "Новый заказ"
+            : old.status !== input.status
+              ? "Заказ · " + orderStates[input.status]
+              : "Заказ изменён",
+          client.name + " · " + input.title,
+          client.id,
+        )
+        break
+      }
+      case "entries": {
+        const old = id ? find(data.entries, id) : undefined
+        if (remove && old) {
+          db.prepare("DELETE FROM entries WHERE id=?").run(old.id)
+          log("finance", "Операция удалена", old.title)
+          break
+        }
+        const t = entrySchema.parse(body)
+        const values = [t.type, t.title, t.category, t.amount, t.date]
+        if (id)
+          db.prepare("UPDATE entries SET type=?,title=?,category=?,amount=?,date=? WHERE id=?").run(
+            ...values,
+            id,
+          )
+        else
+          db.prepare("INSERT INTO entries(type,title,category,amount,date) VALUES(?,?,?,?,?)").run(
+            ...values,
+          )
+        log(
+          "finance",
+          id ? "Операция изменена" : t.type === "income" ? "Добавлен доход" : "Добавлен расход",
+          t.title + " · " + t.amount.toLocaleString("ru-RU") + " ₽",
+        )
+        break
+      }
       case "clients": {
         if (id) find(data.clients, id)
         if (remove && id) {
           db.prepare(
             "UPDATE bookings SET status='cancelled' WHERE clientId=? AND status IN ('pending','confirmed')",
+          ).run(id)
+          db.prepare(
+            "UPDATE orders SET notes='',status=CASE WHEN status='completed' THEN status ELSE 'cancelled' END WHERE clientId=?",
           ).run(id)
           db.prepare("DELETE FROM clients WHERE id=?").run(id)
           log("clients", "Клиент удалён", "История обезличена")
@@ -188,6 +287,7 @@ export function change(
               )
               .run(...values, businessDate()).lastInsertRowid,
           )
+        if (c.status) db.prepare("UPDATE clients SET status=? WHERE id=?").run(c.status, id)
         log("clients", editing ? "Данные клиента изменены" : "Новый клиент", c.name, id)
         break
       }
@@ -275,7 +375,7 @@ export function change(
       case "demo": {
         const { action } = demoSchema.parse(body)
         db.exec(
-          "DELETE FROM events; DELETE FROM bookings; DELETE FROM skills; DELETE FROM employees; DELETE FROM services; DELETE FROM clients;",
+          "DELETE FROM events; DELETE FROM orders; DELETE FROM entries; DELETE FROM bookings; DELETE FROM skills; DELETE FROM employees; DELETE FROM services; DELETE FROM clients;",
         )
         if (action === "seed") {
           db.prepare("UPDATE config SET settings=?").run(JSON.stringify(defaults))

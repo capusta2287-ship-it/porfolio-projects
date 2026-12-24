@@ -14,6 +14,8 @@ import {
   asMinutes,
   clock,
   statusNames,
+  clientStates,
+  orderStates,
   scheduleIssue,
 } from "../../shared/model"
 import { totals } from "../../shared/stats"
@@ -118,6 +120,8 @@ export function Profile({ item }: { item: Client }) {
     .filter((b) => b.clientId === c.id)
     .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))
   const stats = totals(history)
+  const orders = data.orders.filter((o) => o.clientId === c.id)
+  const purchases = orders.reduce((sum, o) => sum + (o.completed ? o.price : 0), 0)
   return (
     <Modal title="Карточка клиента" wide drawer>
       <div className="profile">
@@ -127,6 +131,7 @@ export function Profile({ item }: { item: Client }) {
             <h2>{c.name}</h2>
             <p>{c.phone}</p>
             <p>{c.email}</p>
+            <small>{clientStates[c.status]}</small>
           </div>
         </div>
         <div className="actions">
@@ -141,6 +146,10 @@ export function Profile({ item }: { item: Client }) {
             <CalendarPlus />
             Новая запись
           </button>
+          <button className="btn" onClick={() => open({ kind: "order", clientId: c.id })}>
+            <Plus />
+            Новый заказ
+          </button>
           <button
             className="btn red"
             aria-label="Удалить клиента"
@@ -150,7 +159,7 @@ export function Profile({ item }: { item: Client }) {
                 title: "Удалить клиента?",
                 description:
                   c.name +
-                  ". Контакты и заметки будут удалены, активные записи отменены. Завершённые визиты останутся без имени клиента.",
+                  ". Контакты и заметки будут удалены, открытые заказы и записи отменены. Завершённые заказы и визиты останутся без имени клиента.",
                 submit: "Удалить",
                 action: async () => {
                   await save("clients/" + c.id, {}, "Клиент удалён", "DELETE")
@@ -163,12 +172,26 @@ export function Profile({ item }: { item: Client }) {
           </button>
         </div>
         <p>
-          Клиент с {shortDate(c.created, true)} · Визиты — {stats.done} · {money(stats.revenue)}
+          Клиент с {shortDate(c.created, true)} · Визиты — {stats.done} · Общая сумма{" "}
+          {money(stats.revenue + purchases)}
         </p>
         <div className="notice">
           <b>Заметки</b>
           <p>{c.notes || "Пока нет заметок"}</p>
         </div>
+        <h3>Заказы · {orders.length}</h3>
+        {orders.map((o) => (
+          <button key={o.id} className="history" onClick={() => open({ kind: "order", item: o })}>
+            <div>
+              <b>{o.title}</b>
+              <p>
+                {shortDate(o.created, true)} · {orderStates[o.status]}
+              </p>
+            </div>
+            <b>{money(o.price)}</b>
+          </button>
+        ))}
+        {!orders.length && <p>Пока нет заказов</p>}
         <h3>История посещений и записи</h3>
         {!history.length && <Empty>Пока нет записей</Empty>}
         {history.map((b) => (
@@ -194,6 +217,7 @@ export function ClientEditor({ item, pick }: { item?: Client; pick?: (c: Client)
     phone: item?.phone ?? "",
     email: item?.email ?? "",
     notes: item?.notes ?? "",
+    status: item?.status ?? "new",
   })
   return (
     <Modal title={item ? "Редактирование клиента" : "Новый клиент"}>
@@ -210,6 +234,19 @@ export function ClientEditor({ item, pick }: { item?: Client; pick?: (c: Client)
         }}
       >
         <ContactFields value={v} set={set} />
+        <label>
+          Статус клиента
+          <select
+            value={v.status}
+            onChange={(e) => set({ ...v, status: e.target.value as Client["status"] })}
+          >
+            {Object.entries(clientStates).map(([k, n]) => (
+              <option key={k} value={k}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>
         <label>
           Заметки
           <textarea
@@ -355,7 +392,7 @@ export function EmployeeEditor({ item }: { item?: Employee }) {
     </Modal>
   )
 }
-function ClientSelect({ id, pick }: { id: number; pick: (c?: Client) => void }) {
+export function ClientSelect({ id, pick }: { id: number; pick: (c?: Client) => void }) {
   const { data, open } = useCRM()
   const [q, set] = useState("")
   const [show, toggle] = useState(false)

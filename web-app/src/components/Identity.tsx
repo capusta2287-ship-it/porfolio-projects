@@ -2,6 +2,8 @@ import type { Page } from "../lib"
 
 // Navigation pictograms share one 24-unit grid and one secondary detail.
 const marks: Record<Page, [string, string]> = {
+  orders: ["M4 8h16l1 13H3L4 8Z", "M8 10V7a4 4 0 0 1 8 0v3"],
+  finance: ["M20 9V7H5a2 2 0 0 1 0-4h13v4M3 5v13a2 2 0 0 0 2 2h15v-4", "M21 11h-5a2 2 0 0 0 0 4h5Z"],
   dashboard: ["M3 3h7v10H3zM14 11h7v10h-7zM3 17h7v4H3z", "M14 3h7v4h-7z"],
   bookings: ["M11 5h10M11 12h10M11 19h10M3 12h3M3 19h3", "m2 5 1.6 1.5L7 3"],
   calendar: ["M3 6h18v15H3zM7 3v5M17 3v5M3 11h18", "M7 15h3v2H7z"],
@@ -35,7 +37,7 @@ export function Sign({ name }: { name: Page }) {
 export function Emblem() {
   return (
     <svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true">
-      <circle r="21" cx="21" cy="21" fill="#ff632d" />
+      <circle r="21" cx="21" cy="21" fill="#bce4d8" />
       <clipPath id="frame">
         <circle r="21" cx="21" cy="21" />
       </clipPath>
@@ -51,7 +53,7 @@ export function Emblem() {
 
 // Small two-ink illustrations for the price list. Illustrations follow service names.
 export function ServicePrint({ name }: { name: string }) {
-  const ink = "#232421",
+  const ink = "#193736",
     orange = "var(--signal)"
   const n = name.toLowerCase()
   const drawing = /машинк/.test(n) ? (

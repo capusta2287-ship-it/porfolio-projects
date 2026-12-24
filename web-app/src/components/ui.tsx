@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type FormEvent } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type FormEvent } from "react"
 import {
   ArrowRight,
   CalendarDays,
@@ -108,13 +108,33 @@ export function Popover({
 }) {
   const [show, set] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (!show) return
+    const root = ref.current!
+    const menu = root.querySelector<HTMLElement>(".menu")!
+    function position() {
+      const trigger = root.getBoundingClientRect()
+      const header = document.querySelector("header")?.offsetHeight ?? 0
+      const above = trigger.top - header - 15
+      const below = window.innerHeight - trigger.bottom - 15
+      const flip = below < menu.scrollHeight + 2 && above > below
+      menu.classList.toggle("above", flip)
+      menu.style.maxHeight = Math.max(120, Math.min(520, flip ? above : below)) + "px"
+    }
+    position()
+    window.addEventListener("resize", position)
+    return () => window.removeEventListener("resize", position)
+  }, [show])
   useEffect(() => {
     if (!show) return
     const hide = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) set(false)
     }
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") set(false)
+      if (e.key === "Escape") {
+        set(false)
+        ref.current?.querySelector("button")?.focus()
+      }
     }
     document.addEventListener("pointerdown", hide)
     document.addEventListener("keydown", key)

@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { digits } from "../shared/model.ts"
+import { digits, businessDate, orderStates, clientStates } from "../shared/model.ts"
 
 const name = z
   .string()
@@ -26,7 +26,11 @@ const hours = {
 }
 const validHours = (h: { open: string; close: string }) => h.open < h.close
 const id = z.int().positive()
-export const clientSchema = z.strictObject({ ...contact, notes: z.string().trim().max(2000) })
+export const clientSchema = z.strictObject({
+  ...contact,
+  status: z.enum(Object.keys(clientStates) as (keyof typeof clientStates)[]).optional(),
+  notes: z.string().trim().max(2000),
+})
 export const employeeSchema = z
   .strictObject({
     ...contact,
@@ -54,6 +58,12 @@ export const settingsSchema = z
     step: z.union([z.literal(15), z.literal(30), z.literal(60)]),
     view: z.enum(["day", "week"]),
     compact: z.boolean(),
+    owner: name,
+    ownerEmail: z.union([z.email().max(150), z.literal("")]),
+    ownerRole: name,
+    notifyBookings: z.boolean(),
+    notifyFinance: z.boolean(),
+    notifyOrders: z.boolean(),
   })
   .refine(validHours, "Проверьте начало и конец рабочего дня.")
 export const bookingSchema = z.strictObject({
@@ -72,3 +82,29 @@ export class Problem extends Error {
     this.status = status
   }
 }
+
+const recordedDay = z.iso
+  .date()
+  .refine((d) => d >= "1900-01-01" && d <= businessDate(), "Укажите дату не позднее сегодняшней.")
+const amount = z.int().min(1).max(10000000)
+export const orderSchema = z
+  .strictObject({
+    clientId: id,
+    title: name,
+    price: amount,
+    status: z.enum(Object.keys(orderStates) as (keyof typeof orderStates)[]),
+    created: recordedDay,
+    completed: recordedDay.nullable(),
+    notes: z.string().trim().max(2000),
+  })
+  .refine(
+    (o) => (o.status === "completed" ? !!o.completed && o.completed >= o.created : o.completed === null),
+    "Дата выполнения нужна только для выполненного заказа и должна быть не раньше даты создания.",
+  )
+export const entrySchema = z.strictObject({
+  type: z.enum(["income", "expense"]),
+  title: name,
+  amount,
+  date: recordedDay,
+  category: name,
+})

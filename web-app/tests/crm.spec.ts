@@ -28,7 +28,7 @@ test("Client CRUD, notes, phone lookup, global search and deletion confirmation"
   await expect(dialog(page)).toContainText("Клиент Изменён")
   await button(page, "Закрыть").click()
   await page.keyboard.press("Control+k")
-  await dialog(page).getByPlaceholder("Имя, телефон или услуга").fill("Изменён")
+  await dialog(page).getByPlaceholder("Клиент, телефон, заказ, операция или услуга").fill("Изменён")
   await dialog(page).getByText("Клиент Изменён").click()
   await button(page, "Удалить клиента").click()
   await button(page, "Назад").click()
@@ -162,7 +162,9 @@ test("Demo reset and reseed only in the isolated test database", async ({ page }
   await expect(dialog(page)).toHaveCount(0)
   expect((await state(page)).clients).toHaveLength(0)
   await page.getByRole("link", { name: "Обзор" }).click()
-  await expect(page.locator(".recent")).toContainText("Записи не найдены")
+  await expect(page.locator(".recent").filter({ hasText: "Последние записи" })).toContainText(
+    "Записи не найдены",
+  )
   await page.locator(".demo").click()
   await button(page, "Заполнить заново").click()
   await submit(page)
@@ -197,12 +199,20 @@ test("Agenda opens a visit and carries the chosen day into new bookings and the 
 
 test("Chart inspection, status shares and revenue from the current database", async ({ page }) => {
   await page.goto("/")
-  await expect(page.locator(".sculpture img")).toHaveJSProperty("naturalWidth", 1000)
-  const { bookings } = await state(page)
+  const { bookings, orders } = await state(page)
   const day = businessDate()
   const rows = bookings.filter((b) => b.date >= addDays(day, -29) && b.date <= day)
   const completed = rows.filter((b) => b.status === "completed")
-  const sum = completed.reduce((acc, b) => acc + b.price, 0)
+  const recentOrders = orders.filter((o) => o.created >= addDays(day, -29) && o.created <= day)
+  await expect(page.locator(".donut strong")).toHaveText(String(recentOrders.length))
+  await page.locator(".mix-key .processing").hover()
+  await expect(page.locator(".donut strong")).toHaveText(
+    String(recentOrders.filter((o) => o.status === "processing").length),
+  )
+  const sales = orders
+    .filter((o) => o.completed && o.completed >= addDays(day, -29) && o.completed <= day)
+    .reduce((total, o) => total + o.price, 0)
+  const sum = completed.reduce((acc, b) => acc + b.price, sales)
   expect(Number((await page.locator(".income strong").innerText()).replace(/\D/g, ""))).toBe(sum)
   await page.locator(".breakdown .completed").click()
   await expect(page.locator(".status-total")).toContainText(
@@ -222,8 +232,8 @@ test("Chart inspection, status shares and revenue from the current database", as
   await expect(graph.locator(".tooltip b").first()).toHaveText(
     String(rows.filter((b) => b.date === addDays(day, -1)).length),
   )
-  await page.locator(".hero-label").click()
-  await expect(page.locator(".page-analytics .plot")).toHaveCount(2)
+  await page.locator(".metric-sales .hero-label").click()
+  await expect(page.locator(".page-finance .plot")).toHaveCount(1)
 })
 
 test("Booking shortcuts, client segments and visit history drawer", async ({ page }) => {
@@ -257,6 +267,15 @@ test("Mobile touch controls and reduced motion", async ({ browser, baseURL }) =>
   try {
     await page.goto("/")
     await expect(page.locator(".series-line")).toHaveCSS("animation-name", "none")
+    await page.locator(".chart-name").tap()
+    const menu = page.locator(".chart .menu")
+    await expect(menu).toBeVisible()
+    expect(await menu.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight)).toBe(true)
+    await page.keyboard.press("Escape")
+    await expect(page.locator(".chart-name")).toBeFocused()
+    await button(page, "Столбцы").tap()
+    await expect(page.locator(".plot .column").first()).toBeVisible()
+    await button(page, "Линия").tap()
     await page.locator(".plot").tap()
     await expect(page.locator(".tooltip")).toBeVisible()
     await page.locator(".breakdown .pending").tap()
@@ -273,8 +292,9 @@ test("Mobile touch controls and reduced motion", async ({ browser, baseURL }) =>
   }
 })
 
-for (const width of [320, 360, 390, 768, 1024, 1440]) {
+for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
   test("Sections and responsive layout at " + width, async ({ page }) => {
+    test.slow() // Ten routes, including a cold start of the entire application.
     const errors: string[] = []
     page.on("pageerror", (error) => errors.push(error.message))
     page.on("console", (msg) => {
@@ -283,6 +303,8 @@ for (const width of [320, 360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 820 })
     for (const section of [
       "dashboard",
+      "orders",
+      "finance",
       "bookings",
       "clients",
       "services",
@@ -292,7 +314,7 @@ for (const width of [320, 360, 390, 768, 1024, 1440]) {
       "settings",
     ]) {
       await page.goto("/#" + section)
-      await expect(page.locator("main h1")).toBeVisible()
+      await expect(page.locator("main.page-" + section + " h1")).toBeVisible({ timeout: 15000 })
       await expect(page.locator("nav a[aria-current]")).toHaveAttribute("href", "#" + section)
       await page.evaluate(async () => {
         await document.fonts.ready
@@ -319,3 +341,95 @@ for (const width of [320, 360, 390, 768, 1024, 1440]) {
     expect(errors).toEqual([])
   })
 }
+
+test("Mobile order workflow, dates, sort, search and reversing completed revenue", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/#orders")
+  const orderName = "Набор для автотеста"
+  await button(page, "Новый заказ").click()
+  const form = dialog(page)
+  const find = form.getByPlaceholder("Найти по имени или телефону")
+  await find.fill((await state(page)).clients[0].name)
+  await find.press("Enter")
+  await form.getByLabel("Название заказа").fill(orderName)
+  await form.getByLabel("Сумма, ₽").fill("7300")
+  expect(await form.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+  await submit(page)
+  await expect(form).toHaveCount(0)
+  await page.reload()
+  await page.getByLabel("Сортировка заказов").selectOption("price")
+  await page.getByLabel("Статус заказа").selectOption("new")
+  await page.getByPlaceholder("Заказ, клиент или телефон").fill(orderName)
+  const result = page.locator("button.order-line").filter({ hasText: orderName })
+  await result.click()
+  await form.getByLabel("Статус заказа").selectOption("completed")
+  await expect(form.getByLabel("Дата выполнения")).toHaveValue(businessDate())
+  await submit(page)
+  await expect(result).toHaveCount(0)
+  await page.goto("/#finance")
+  const search = page.getByPlaceholder("Операция, категория или клиент")
+  await search.fill(orderName)
+  const movement = page.locator("button.cash-line")
+  await expect(movement).toHaveCount(1)
+  await movement.click()
+  await form.getByLabel("Статус заказа").selectOption("processing")
+  await submit(page)
+  await expect(form).toContainText("вычтена из выручки")
+  await submit(page)
+  await expect(movement).toHaveCount(0)
+  const saved = (await state(page)).orders.find((o) => o.title === orderName)
+  expect(saved?.status).toBe("processing")
+  expect(saved?.completed).toBeNull()
+})
+
+test("Expenses change profit and can be found, edited and deleted with confirmation", async ({
+  page,
+}) => {
+  await page.goto("/#finance")
+  const profit = page.locator(".metric-profit strong")
+  const balance = async () => Number((await profit.getAttribute("aria-label"))!.replace(/[^\d-]/g, ""))
+  const initial = await balance()
+  await button(page, "Новая операция").click()
+  const form = dialog(page)
+  await form.getByLabel("Назначение").fill("Расход для проверки")
+  await form.getByLabel("Категория").fill("Доставка")
+  await form.getByLabel("Сумма, ₽").fill("290")
+  await submit(page)
+  await expect.poll(balance).toBe(initial - 290)
+  await page.reload()
+  await page.getByLabel("Тип операции").selectOption("expense")
+  await page.getByPlaceholder("Операция, категория или клиент").fill("Расход для проверки")
+  const row = page.locator("button.cash-line")
+  await row.click()
+  await form.getByLabel("Сумма, ₽").fill("425")
+  await submit(page)
+  await expect.poll(balance).toBe(initial - 425)
+  await row.click()
+  await button(page, "Удалить").click()
+  await expect(form).toContainText("Удалить операцию?")
+  await submit(page)
+  await expect.poll(balance).toBe(initial)
+  await expect(row).toHaveCount(0)
+})
+
+test("Profile and notification preferences persist, client status filters work", async ({ page }) => {
+  await page.goto("/#settings")
+  await page.getByLabel("Имя владельца").fill("Мария Тестова")
+  await page.getByLabel("Новые и задержанные заказы").uncheck()
+  await button(page, "Сохранить настройки").click()
+  await expect(page.locator("header")).toContainText("Мария Тестова")
+  await page.reload()
+  await expect(page.getByLabel("Новые и задержанные заказы")).not.toBeChecked()
+  await button(page, "Уведомления").click()
+  await expect(dialog(page).locator(".attention")).not.toContainText("Новый заказ")
+  await page.keyboard.press("Escape")
+  await page.getByRole("link", { name: "Клиенты" }).click()
+  await page.getByLabel("Статус клиента").selectOption("vip")
+  const clients = page.locator("button.client-row")
+  await expect(clients.first()).toContainText("VIP")
+  await clients.first().click()
+  await button(page, "Изменить").click()
+  await dialog(page).getByLabel("Статус клиента").selectOption("regular")
+  await submit(page)
+  await expect(dialog(page)).toContainText("Постоянный")
+})

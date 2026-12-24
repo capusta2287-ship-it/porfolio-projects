@@ -12,7 +12,7 @@ export function Demo() {
       kind: "confirm",
       title: seed ? "Заполнить демобазу заново?" : "Очистить демобазу?",
       description:
-        "Будут удалены все записи, клиенты, сотрудники, услуги и история действий, включая добавленные вручную. " +
+        "Будут удалены все заказы, операции, записи, клиенты, сотрудники, услуги и история действий, включая добавленные вручную. " +
         (seed
           ? "Настройки вернутся к исходным. Будут созданы новые демонстрационные данные."
           : "Настройки организации сохранятся.") +
@@ -30,6 +30,8 @@ export function Demo() {
         <p>Все данные этого приложения демонстрационные. Используйте только вымышленные контакты.</p>
         <div className="notice">
           Клиенты — {data.clients.length} · Записи — {data.bookings.length}
+          <br />
+          Заказы — {data.orders.length} · Ручные операции — {data.entries.length}
           <br />
           Сотрудники — {data.employees.length} · Услуги — {data.services.length}
         </div>
@@ -67,7 +69,45 @@ export function Settings() {
         <div className="settings-paper card">
           <section>
             <div>
-              <small>01</small>
+              <h2>Профиль владельца</h2>
+              <p>Имя и роль в общей рабочей области. Вход по паролю не используется.</p>
+            </div>
+            <div className="profile">
+              <label>
+                Имя владельца
+                <input
+                  required
+                  minLength={2}
+                  maxLength={90}
+                  value={v.owner}
+                  onChange={(e) => set({ ...v, owner: e.target.value })}
+                />
+              </label>
+              <div className="pair">
+                <label>
+                  Роль
+                  <input
+                    required
+                    minLength={2}
+                    maxLength={90}
+                    value={v.ownerRole}
+                    onChange={(e) => set({ ...v, ownerRole: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Почта владельца
+                  <input
+                    type="email"
+                    maxLength={150}
+                    value={v.ownerEmail}
+                    onChange={(e) => set({ ...v, ownerEmail: e.target.value })}
+                  />
+                </label>
+              </div>
+            </div>
+          </section>
+          <section>
+            <div>
               <h2>Организация</h2>
               <p>Название и контакты в меню студии.</p>
             </div>
@@ -85,7 +125,6 @@ export function Settings() {
           </section>
           <section>
             <div>
-              <small>02</small>
               <h2>Рабочее время</h2>
               <p>Общий график для всех сотрудников. Личные смены задаются в профиле каждого мастера.</p>
             </div>
@@ -95,7 +134,6 @@ export function Settings() {
           </section>
           <section>
             <div>
-              <small>03</small>
               <h2>Календарь и интерфейс</h2>
               <p>Шаг расписания и плотность списков.</p>
             </div>
@@ -129,6 +167,30 @@ export function Settings() {
                 />
                 Компактные таблицы
               </label>
+            </div>
+          </section>
+          <section>
+            <div>
+              <h2>Уведомления</h2>
+              <p>Подсказки на главной и в центре уведомлений. История действий доступна всегда.</p>
+            </div>
+            <div className="profile">
+              {(
+                [
+                  ["notifyOrders", "Новые и задержанные заказы"],
+                  ["notifyBookings", "Визиты на сегодня и завтра без подтверждения"],
+                  ["notifyFinance", "Расходы выше доходов за период"],
+                ] as const
+              ).map(([key, title]) => (
+                <label key={key} className="check toggle">
+                  <input
+                    type="checkbox"
+                    checked={v[key]}
+                    onChange={(e) => set({ ...v, [key]: e.target.checked })}
+                  />
+                  {title}
+                </label>
+              ))}
             </div>
           </section>
         </div>

@@ -53,6 +53,14 @@ export function Agenda() {
         </button>
         <div className="week-controls">
           <button
+            className="icon"
+            aria-label="Новая запись"
+            title="Новая запись"
+            onClick={() => open({ kind: "booking", initial: { date: selected } })}
+          >
+            <Plus />
+          </button>
+          <button
             disabled={addDays(selected, -7) < "1900-01-01"}
             aria-label="Предыдущая неделя"
             onClick={() => pick(addDays(selected, -7))}
@@ -61,7 +69,7 @@ export function Agenda() {
           </button>
           <button
             className="back-today"
-            aria-label="Вернуться к сегодняшней дате"
+            aria-description="Вернуться к сегодняшней дате"
             title="Вернуться к сегодняшней дате"
             onClick={() => pick(today)}
           >
@@ -81,7 +89,7 @@ export function Agenda() {
           <button
             key={d}
             disabled={d < "1900-01-01" || d > "2100-12-31"}
-            aria-label={longDate(d)}
+            aria-description={longDate(d)}
             title={longDate(d)}
             aria-pressed={selected === d}
             aria-current={d === today ? "date" : undefined}

@@ -1,7 +1,15 @@
 import { useState } from "react"
-import { ChevronRight, Pencil, Plus, UserPlus, Clock3, ArrowUpDown } from "lucide-react"
+import { ChevronRight, Pencil, Plus, UserPlus, Clock3 } from "lucide-react"
 import { useCRM, matches, dateTime, shortDate, money, emptyText } from "../lib"
-import { statusNames, businessDate, addDays, digits, type Booking, days } from "../../shared/model"
+import {
+  statusNames,
+  businessDate,
+  addDays,
+  digits,
+  type Booking,
+  days,
+  clientStates,
+} from "../../shared/model"
 import { ServicePrint } from "../components/Identity"
 import { totals } from "../../shared/stats"
 import { Avatar, StatusTag, Empty, Heading, SearchBox, Paging } from "../components/ui"
@@ -197,7 +205,8 @@ export function Clients() {
   const { data, open } = useCRM()
   const [q, set] = useState(""),
     [page, show] = useState(0),
-    [sorted, sort] = useState(false)
+    [sorted, sort] = useState("new"),
+    [status, state] = useState("")
   const [segment, choose] = useState(0)
   const visits = new Map<number, Booking[]>()
   for (const b of data.bookings) {
@@ -211,8 +220,17 @@ export function Clients() {
     { label: "Без визитов", check: (id: number) => !visits.has(id) },
     { label: "Повторные", check: (id: number) => (visits.get(id)?.length ?? 0) > 1 },
   ]
-  const rows = data.clients.filter((c) => matches(c, q) && filters[segment].check(c.id))
-  if (sorted) rows.sort((a, b) => a.name.localeCompare(b.name, "ru"))
+  const sums = new Map<number, number>()
+  for (const o of data.orders)
+    if (o.clientId && o.completed) sums.set(o.clientId, (sums.get(o.clientId) ?? 0) + o.price)
+  for (const [id, rows] of visits) sums.set(id, (sums.get(id) ?? 0) + totals(rows).revenue)
+  const rows = data.clients.filter(
+    (c) => matches(c, q) && filters[segment].check(c.id) && (!status || c.status === status),
+  )
+  if (sorted === "name") rows.sort((a, b) => a.name.localeCompare(b.name, "ru"))
+  if (sorted === "amount") rows.sort((a, b) => (sums.get(b.id) ?? 0) - (sums.get(a.id) ?? 0))
+  if (sorted === "visits")
+    rows.sort((a, b) => (visits.get(b.id)?.length ?? 0) - (visits.get(a.id)?.length ?? 0))
   const current = Math.min(page, Math.max(0, Math.ceil(rows.length / 12) - 1))
   return (
     <>
@@ -232,16 +250,34 @@ export function Clients() {
             }}
             placeholder="Поиск по имени или телефону"
           />
-          <button
-            className="btn"
-            onClick={() => {
-              sort(!sorted)
+          <select
+            aria-label="Статус клиента"
+            value={status}
+            onChange={(e) => {
+              state(e.target.value)
               show(0)
             }}
           >
-            <ArrowUpDown />
-            {sorted ? "По имени" : "Сначала новые"}
-          </button>
+            <option value="">Все статусы</option>
+            {Object.entries(clientStates).map(([k, n]) => (
+              <option key={k} value={k}>
+                {n}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Сортировка клиентов"
+            value={sorted}
+            onChange={(e) => {
+              sort(e.target.value)
+              show(0)
+            }}
+          >
+            <option value="new">Сначала новые</option>
+            <option value="name">По имени</option>
+            <option value="amount">По сумме</option>
+            <option value="visits">По визитам</option>
+          </select>
         </div>
         <div className="directory-tabs">
           {filters.map(({ label, check }, i) => (
@@ -260,6 +296,7 @@ export function Clients() {
         <div className="client-row row-head">
           <span>Клиент</span>
           <span>Телефон</span>
+          <span>Статус</span>
           <span>Визиты</span>
           <span>Последний визит</span>
           <span>Сумма</span>
@@ -277,6 +314,10 @@ export function Clients() {
                 <b>{c.name}</b>
               </span>
               <span>{c.phone}</span>
+              <span className={"status " + c.status}>
+                <i />
+                {clientStates[c.status]}
+              </span>
               <span className="visit-count">
                 {history.length}
                 <span aria-hidden>
@@ -286,7 +327,7 @@ export function Clients() {
                 </span>
               </span>
               <span>{last ? shortDate(last, true) : "—"}</span>
-              <b>{money(totals(history).revenue)}</b>
+              <b>{money(sums.get(c.id) ?? 0)}</b>
               <ChevronRight size={17} />
             </button>
           )
@@ -369,20 +410,7 @@ export function Employees() {
               onClick={() => open({ kind: "employee", item: e })}
             >
               <div className={"monogram tint-" + (i % 4)} aria-hidden="true">
-                <svg viewBox="0 0 120 300" preserveAspectRatio="xMidYMid slice">
-                  {Array.from({ length: 24 }, (_, j) => (
-                    <ellipse
-                      key={j}
-                      rx="65"
-                      ry="131"
-                      cx="60"
-                      cy="161"
-                      transform={"rotate(" + (i * 18 + j * 4.5) + " 95 161)"}
-                    />
-                  ))}
-                </svg>
                 <Avatar name={e.name} />
-                <span>№ {String(i + 1).padStart(2, "0")}</span>
               </div>
               <div className="dossier">
                 <div className="section-head">

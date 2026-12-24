@@ -1,159 +1,138 @@
 .dashboard-grid {
-  --hero-height: clamp(246px, 18.3vw, 316px);
-  --chart-height: clamp(316px, 23vw, 370px);
-  grid-template-columns: minmax(0, 1.9fr) minmax(345px, 1fr);
+  grid-template-columns: minmax(0, 1.95fr) minmax(320px, 1fr);
 }
-.day-lane {
-  height: calc(var(--hero-height) + var(--gap) + var(--chart-height));
-}
-.overview-lane,
-.day-lane {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap);
-  min-width: 0;
-}
-.revenue {
-  background: #1b1b19;
-  color: #fff;
-  isolation: isolate;
-  border-radius: 21px;
-  padding: clamp(24px, 2.1vw, 38px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  position: relative;
-  overflow: hidden;
-  height: var(--hero-height);
-}
-.sculpture {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 58%;
+.finance-metrics {
   display: grid;
-  place-items: center;
-  z-index: -1;
-  background: radial-gradient(ellipse at 70% 73%, #48261799, transparent 71%);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-block: 21px;
 }
-.sculpture img {
-  width: 113%;
-  max-width: none;
-  position: absolute;
-  left: 6%;
-  top: 50%;
-  translate: 0 -47%;
-  transition: transform 0.75s var(--ease);
-  pointer-events: none;
-  user-select: none;
-  filter: drop-shadow(0 13px 10px #0005);
+.metric {
+  min-width: 0;
+  padding: 0 var(--pad);
+  position: relative;
+  --plot: #069979;
 }
-.income,
-.hero-stats {
-  width: fit-content;
+.metric + .metric {
+  border-left: 1px solid var(--line);
 }
-.hero-label,
-.income > div,
-.hero-stats,
-.hero-stats > div > div,
-.status-total,
+.metric-profit,
+.metric-done {
+  --plot: #517be2;
+}
+.metric-expenses,
+.metric-cancelled {
+  --plot: #e88e47;
+}
+.metric-clients,
+.metric-average {
+  --plot: #9063d6;
+}
+.metric > span {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 510;
+  color: #51606e;
+  gap: 8px;
+}
+.metric > span svg {
+  color: #6b7987;
+  stroke-width: 1.75;
+}
+.metric strong,
+.status-total strong {
+  font: 740 28px/1.26 var(--display);
+  letter-spacing: -0.032em;
+  display: block;
+  margin: 10px 0 5px;
+  overflow-wrap: anywhere;
+}
+.metric strong.large-amount {
+  font-size: 22px;
+}
+.metric > div,
 .delta,
+.plot-tools,
 .week-controls,
 .week-controls button,
-.to-calendar,
 .appointment,
+.status-total,
 .rail,
 .breakdown button {
   display: flex;
   align-items: center;
 }
+.metric > div {
+  min-height: 23px;
+}
+.metric .spark {
+  width: 34%;
+  max-width: 128px;
+  height: 40px;
+  color: var(--plot);
+  overflow: visible;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: -16px 0 0 auto;
+}
+.metric > div {
+  gap: 4px;
+}
 .hero-label {
-  color: #ebebe6;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 510;
-  letter-spacing: -0.02em;
+  position: absolute;
+  inset: -10px 6px;
+  border-radius: 10px;
 }
-.hero-label svg {
-  color: #afafa8;
+.metric:has(.hero-label:hover) > span,
+.metric:has(.hero-label:hover) > span svg {
+  color: var(--primary);
 }
-.hero-label:hover svg {
-  color: var(--signal);
-}
-.income strong,
-.hero-stats strong,
-.status-total strong,
-.metric strong {
-  font-family: var(--display);
-  line-height: 1.16;
-  font-weight: 650;
-  letter-spacing: -0.055em;
-  display: block;
-  font-variant-numeric: lining-nums;
-}
-.income strong {
-  white-space: nowrap;
-  font-size: clamp(39px, 3.55vw, 68px);
-  margin: 7px 0 12px;
-}
-.income > div {
-  color: #b5b5af;
-  font-size: 12px;
-  gap: 9px;
+.metric:has(.large-amount) .spark {
+  height: 25px;
 }
 .delta {
   font-size: 12px;
-  letter-spacing: -0.018em;
-  font-weight: 550;
-  line-height: 1.35;
   gap: 2px;
+  color: var(--muted);
+  background: #eff2f5;
+  border-radius: 6px;
   white-space: nowrap;
-  --positive: #278264;
-  --negative: #c54327;
+  line-height: 20px;
+  padding: 1px 6px;
+  font-weight: 560;
 }
 .delta svg {
   width: 14px;
   height: 14px;
-  stroke-width: 2.4;
+  stroke-width: 2.25;
 }
 .delta.up {
-  color: var(--positive);
+  color: #007354;
+  background: #e6f7ef;
 }
 .delta.down {
-  color: var(--negative);
+  color: #b53d36;
+  background: #ffedeb;
 }
-
-.revenue .delta {
-  --positive: #a9e3b2;
-  --negative: #ff9378;
-}
-.income .delta,
-.status-total .delta {
-  padding: 4px 8px 4px 6px;
-  border-radius: 7px;
-  background: color-mix(in srgb, currentColor 13%, transparent);
-}
-.hero-stats {
-  gap: clamp(16px, 1.7vw, 32px);
-}
-.hero-stats > div + div {
-  padding-left: clamp(16px, 1.7vw, 32px);
-  border-left: 1px solid #494946;
-}
-.hero-stats > div > span {
-  display: block;
-  color: #b5b5af;
-  font-size: 12.5px;
-  margin-bottom: 4px;
-}
-.hero-stats > div > div {
+.plot-tools {
   gap: 9px;
 }
-.hero-stats .delta {
-  font-size: 11.5px;
+.plot-tools .segmented {
+  padding: 3px;
 }
-.hero-stats strong {
-  font-size: clamp(23px, 1.8vw, 33px);
-  letter-spacing: -0.04em;
+.plot-tools .segmented button {
+  padding: 5px 7px;
+  line-height: 1;
+}
+.plot-tools .segmented .selected {
+  background: white;
+  color: var(--primary);
+}
+.chart {
+  --chart-height: 366px;
+}
+.chart .section-head {
+  flex-wrap: wrap;
 }
 .chart {
   height: var(--chart-height, 330px);
@@ -170,7 +149,7 @@
 }
 .chart-name svg,
 .to-calendar svg {
-  color: #72726e;
+  color: #647385;
 }
 .chart-name:hover svg,
 .to-calendar:hover svg {
@@ -179,7 +158,7 @@
 .legend {
   gap: 20px;
   font-size: 12px;
-  color: #686863;
+  color: #59697b;
   margin: 10px 0 20px;
 }
 .legend span {
@@ -195,7 +174,7 @@
   border-radius: 1px;
 }
 .legend span + span:before {
-  border-top: 2px dashed #aaa9a1;
+  border-top: 2px dashed #aab7ca;
 }
 .plot {
   flex: 1;
@@ -212,7 +191,7 @@
 }
 .plot text {
   font-size: 11.5px;
-  fill: #787872;
+  fill: #626e7c;
 }
 .tooltip,
 .peak {
@@ -227,7 +206,7 @@
   top: 13%;
   padding: 11px 13px;
   border-radius: 11px;
-  width: min(170px, 100%);
+  width: min(225px, 100%);
 }
 .tooltip div {
   display: flex;
@@ -257,17 +236,16 @@
   background: var(--ink);
 }
 .agenda {
-  height: 0;
+  min-height: 340px;
   flex: 1;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  min-height: 0;
   padding-bottom: 12px;
 }
 .to-calendar {
   font-family: var(--display);
-  font-size: clamp(18px, 1.35vw, 22px);
+  font-size: 18px;
   font-weight: 730;
   letter-spacing: -0.035em;
 }
@@ -283,7 +261,7 @@
   border-radius: 6px;
 }
 .week-controls button:hover {
-  background: #f4f4ef;
+  background: var(--surface);
 }
 .week-controls svg {
   width: 15px;
@@ -306,11 +284,11 @@
   border-radius: 12px;
 }
 .week-ribbon button:hover {
-  background: #f4f4f1;
+  background: var(--surface);
 }
 .week-ribbon small {
   font-size: 11px;
-  color: #76766f;
+  color: #627180;
 }
 .week-ribbon b {
   font-size: 15px;
@@ -329,18 +307,18 @@
   background: var(--signal);
 }
 .week-ribbon [aria-pressed="true"] {
-  background: var(--ink);
+  background: var(--primary);
   color: #fff;
 }
 .week-ribbon [aria-pressed="true"] small {
-  color: #e1e1dc;
+  color: #ffffff;
 }
 .week-ribbon [aria-pressed="true"] i {
   background: var(--signal);
 }
 .day-list {
   contain: size;
-  min-height: 0;
+  min-min-height: 340px;
   flex: 1;
   height: 0;
   overflow: auto;
@@ -360,7 +338,7 @@
   scroll-snap-align: start;
 }
 .appointment:hover {
-  background: #f9f9f6;
+  background: var(--surface);
 }
 .appointment time {
   font-weight: 580;
@@ -399,7 +377,7 @@
   margin-top: 1px;
 }
 .appointment svg {
-  color: #88887d;
+  color: #667784;
 }
 .agenda .empty {
   flex: 1;
@@ -409,8 +387,7 @@
   padding-top: calc(var(--pad) - 5px);
 }
 .status-card .icon {
-  color: #686863;
-  margin-right: -5px;
+  color: #59697b;
 }
 .status-total {
   margin-top: 5px;
@@ -429,7 +406,7 @@
   height: 29px;
   overflow: hidden;
   margin: 17px 0 18px;
-  background: #f3f3ef;
+  background: var(--surface);
   mask-image: repeating-linear-gradient(90deg, black 0 4px, transparent 4px 6px);
 }
 .rail > div {
@@ -484,22 +461,22 @@
   top: 30px;
   bottom: -25px;
   left: 16px;
-  border-left: 1px dashed #d4d4cc;
+  border-left: 1px dashed #d1dce3;
   z-index: -1;
 }
 .event .tile {
   margin-top: 2px;
-  background: #f0f0eb;
+  background: #eeeffb;
   box-shadow: 0 0 0 5px white;
 }
 .event-bookings .tile {
-  background: #ffeade;
-  color: #c53e10;
+  background: #e7eefe;
+  color: #365ea6;
 }
 .event-clients .tile,
 .event-completed .tile {
-  background: #e2f1e7;
-  color: #306447;
+  background: #dff6ee;
+  color: #07705a;
 }
 .event-cancelled .tile {
   background: #f5e5e2;
@@ -514,7 +491,7 @@
   letter-spacing: -0.01em;
 }
 .event time {
-  color: #777771;
+  color: #64717e;
   font-size: 11px;
   white-space: nowrap;
   margin-top: 2px;
@@ -534,38 +511,141 @@
   padding-bottom: 10px;
 }
 
-.event-services .tile,
-.event-employees .tile {
-  background: #e5ebf1;
-  color: #374f67;
+.chart-expenses {
+  --signal: #da7a3a;
 }
-.hero-stats .delta.neutral {
-  color: #bbbbb5;
+.chart-profit {
+  --signal: #4a76d7;
 }
-.income .delta.neutral,
-.metric .delta.neutral {
-  color: #bbbbb5;
+.mix {
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--pad) - 3px);
+  --ring: 166px;
 }
-.delta.neutral {
-  color: #74746e;
-}
-@media (min-width: 1001px) and (max-width: 1070px) {
-  .hero-stats > div > span {
-    font-size: 12px;
-  }
-  .hero-stats > div > div {
-    gap: 4px;
-  }
+.mix-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
 }
 
-.income strong.large-amount {
-  font-size: clamp(25px, 2.52vw, 44px);
+.mix .cancelled {
+  --dot: #c6cfd9;
 }
-@media (max-width: 670px) {
-  .income strong.large-amount {
-    font-size: clamp(17px, 5vw, 25px);
-  }
-  .revenue:has(.large-amount) .sculpture {
-    mask-image: linear-gradient(to right, transparent 15%, black 78%);
-  }
+.donut {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--ring);
+  height: var(--ring);
+  margin: 7px auto;
+  flex-shrink: 0;
+}
+.donut svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.donut circle {
+  transition:
+    stroke-dasharray 0.45s var(--ease),
+    stroke-dashoffset 0.45s var(--ease),
+    opacity 0.2s,
+    stroke-width 0.25s var(--ease);
+}
+.donut > div {
+  position: absolute;
+  display: grid;
+  text-align: center;
+  pointer-events: none;
+}
+.donut strong {
+  font: 750 31px/1.22 var(--display);
+  letter-spacing: -0.04em;
+}
+.donut span {
+  color: var(--muted);
+  font-size: 11.5px;
+  margin-top: 3px;
+}
+.mix-key {
+  width: 100%;
+  display: grid;
+  gap: 2px;
+}
+.mix-key button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #465363;
+  font-size: 13px;
+  height: 25px;
+}
+.mix-key button:hover,
+.mix-key button:focus-visible {
+  color: var(--ink);
+  font-weight: 620;
+}
+.mix-key i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+.mix-key b {
+  margin-left: auto;
+  color: var(--ink);
+}
+.mix-key span {
+  width: 44px;
+  text-align: right;
+  color: var(--muted);
+}
+.titled {
+  padding: var(--pad) var(--pad) 0;
+}
+.titled > span {
+  color: var(--muted);
+}
+.event-orders .tile,
+.event-finance .tile {
+  background: #e8f5f2;
+  color: #176d5c;
+}
+.events {
+  margin-top: 11px;
+}
+.attention {
+  margin-top: 10px;
+}
+.attention button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+  padding-block: 12px;
+}
+.attention button + button {
+  border-top: 1px solid var(--line);
+}
+.attention button:hover {
+  color: var(--primary);
+}
+.attention small,
+.cash-line small,
+.order-line small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.attention svg:last-child {
+  margin-left: auto;
+}
+.attention svg:first-child {
+  color: #b0781d;
 }

@@ -196,4 +196,63 @@ export function seed(db: DatabaseSync) {
     now - 4 * 60000,
     latest.clientId,
   )
+  seedTrade(db)
+}
+
+// Product orders are independent of chair time. Demo figures are generated once.
+export function seedTrade(db: DatabaseSync) {
+  const today = businessDate()
+  const clients = db.prepare("SELECT id,created FROM clients ORDER BY id").all()
+  if (!clients.length) return
+  const products: [string, number][] = [
+    ["Матовая паста для волос", 1450],
+    ["Набор для ухода за бородой", 3600],
+    ["Подарочный сертификат", 5000],
+    ["Масло для бороды", 1250],
+    ["Шампунь для волос", 1800],
+    ["Глина для укладки", 1600],
+    ["Набор для бритья", 4200],
+    ["Спрей с морской солью", 1350],
+    ["Бальзам после бритья", 2100],
+  ]
+  const order = db.prepare(
+    "INSERT INTO orders(clientId,title,price,status,created,completed,notes) VALUES(?,?,?,?,?,?,'')",
+  )
+  const entry = db.prepare(
+    "INSERT INTO entries(type,title,category,amount,date) VALUES('expense',?,?,?,?)",
+  )
+  for (let d = 89; d >= 0; d--) {
+    const day = addDays(today, -d)
+    const pool = clients.filter((c) => String(c.created) <= day)
+    const n = 2 + ((d * 5 + Math.floor(d / 4)) % 4) + (d < 30 ? 1 : 0)
+    for (let i = 0; i < n && pool.length; i++) {
+      const [title, price] = products[(d * 5 + i * 7) % products.length]
+      const client = pool[(d * 11 + i * 23 + 19) % pool.length]
+      const pick = (d * 13 + i * 7) % 17
+      const status =
+        pick === 2
+          ? "cancelled"
+          : d < 5 && pick % 3 === 0
+            ? "new"
+            : d < 12 && pick % 4 === 1
+              ? "processing"
+              : "completed"
+      order.run(
+        client.id,
+        title,
+        price,
+        status,
+        day,
+        status === "completed" ? addDays(day, Math.min(d, pick % 3)) : null,
+      )
+    }
+    if (d % 7 === 5) entry.run("Выплаты команде", "Оплата труда", 58000 + (d % 5) * 2800, day)
+    if (d % 30 === 22) entry.run("Аренда студии", "Аренда", 95000, day)
+    if (d % 5 === 1) entry.run("Косметика и расходники", "Материалы", 8700 + (d % 8) * 850, day)
+    if (d % 4 === 0) entry.run("Продвижение студии", "Маркетинг", 2500 + (d % 9) * 200, day)
+    if (d % 3 === 0) entry.run("Стирка полотенец", "Обслуживание", 1450, day)
+  }
+  db.exec(
+    "UPDATE clients SET status=CASE WHEN id%17=0 THEN 'vip' WHEN id%13=0 THEN 'inactive' ELSE 'regular' END WHERE id IN (SELECT clientId FROM bookings WHERE status='completed' GROUP BY clientId HAVING COUNT(*)>=2)",
+  )
 }

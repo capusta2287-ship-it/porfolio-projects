@@ -1,9 +1,21 @@
 import { createContext, useContext } from "react"
-import type { Data, Booking, Client, Service, Employee, BookingInput, Period } from "../shared/model.ts"
+import type {
+  Order,
+  Entry,
+  Data,
+  Booking,
+  Client,
+  Service,
+  Employee,
+  BookingInput,
+  Period,
+} from "../shared/model.ts"
 import { businessDate, addDays, digits } from "../shared/model.ts"
 export const pages = {
   dashboard: "Обзор",
   bookings: "Записи",
+  orders: "Заказы",
+  finance: "Финансы",
   calendar: "Календарь",
   clients: "Клиенты",
   services: "Услуги",
@@ -13,6 +25,9 @@ export const pages = {
 }
 export type Page = keyof typeof pages
 export type Panel =
+  | { kind: "order"; item?: Order; clientId?: number }
+  | { kind: "entry"; item?: Entry }
+  | { kind: "alerts" }
   | { kind: "client"; item?: Client; pick?: (c: Client) => void }
   | { kind: "profile"; item: Client }
   | { kind: "service"; item?: Service }
@@ -83,7 +98,12 @@ export function relativeTime(at: number) {
 }
 export function matches(c: { name: string; phone: string }, search: string) {
   const q = search.trim().toLowerCase()
-  return c.name.toLowerCase().includes(q) || (!!digits(q) && digits(c.phone).includes(digits(q)))
+  return (
+    c.name.toLowerCase().includes(q) ||
+    (!!digits(q) &&
+      !/[a-zа-яё]/i.test(q) &&
+      digits(c.phone).includes(digits(q).replace(/^8(?=\d{10}$)/, "7")))
+  )
 }
 export function bookingInput(b: Booking): BookingInput {
   return {

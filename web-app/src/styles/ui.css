@@ -1,21 +1,27 @@
 :root {
   font-family: "Inter Variable", Inter, Arial, sans-serif;
-  color: #1c1c19;
-  background: #f4f4f0;
+  color: var(--ink);
+  background: #f5f7f9;
   font-size: 14px;
   line-height: 1.45;
   font-synthesis: none;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
-  --primary: #242421;
-  --soft: #ffefe5;
-  --muted: #71716b;
-  --line: #e4e4de;
-  --ink: #1c1c19;
-  --signal: #ff591f;
+  --primary: #087963;
+  --soft: #e2f5ee;
+  --muted: #606d7a;
+  --line: #e4e9ed;
+  --ink: #16222e;
+  --signal: #079b7d;
+  --surface: #f6f8fa;
   --display: "Manrope Variable", "Inter Variable", sans-serif;
-  --ease: cubic-bezier(0.22, 0.72, 0.24, 1);
-  --gap: clamp(16px, 1.42vw, 24px);
-  --pad: clamp(20px, 1.8vw, 30px);
+  --ease: cubic-bezier(0.19, 0.8, 0.25, 1);
+  --gap: clamp(16px, 1.45vw, 24px);
+  --pad: clamp(19px, 1.65vw, 28px);
+  accent-color: var(--primary);
+  caret-color: var(--primary);
+  scrollbar-color: #cdd5dc transparent;
+  scrollbar-width: thin;
 }
 * {
   box-sizing: border-box;
@@ -68,7 +74,7 @@ button:not(:disabled):active {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #ff9269;
+  outline: 3px solid #128a72;
   outline-offset: 2px;
 }
 svg {
@@ -91,15 +97,15 @@ h3 {
   font-weight: 660;
 }
 h1 {
-  font-size: clamp(30px, 2.52vw, 43px);
+  font-size: 29px;
   font-weight: 730;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
 }
 h2,
 .chart-name {
   font-family: var(--display);
-  font-size: clamp(18px, 1.35vw, 22px);
-  font-weight: 740;
+  font-size: 18px;
+  font-weight: 710;
   letter-spacing: -0.035em;
 }
 h3 {
@@ -191,8 +197,8 @@ select,
 .searchbox,
 .picked {
   background: white;
-  border: 1px solid #deded8;
-  border-radius: 11px;
+  border: 1px solid #dce2e7;
+  border-radius: 9px;
   padding: 0 13px;
   min-height: 40px;
   outline: none;
@@ -218,8 +224,8 @@ select {
 }
 .btn:not(:disabled):hover,
 select:hover {
-  border-color: #bcbcb4;
-  background-color: #fafaf7;
+  border-color: #acb8c2;
+  background-color: #f6f9fa;
 }
 .btn.primary,
 .btn.danger {
@@ -230,12 +236,12 @@ select:hover {
   box-shadow: 0 2px 4px #1c1c191a;
 }
 .btn.primary:hover:not(:disabled) {
-  background: #393936;
+  background: #036452;
   box-shadow: 0 3px 8px #23231f29;
 }
 .btn.danger,
 .btn.danger:hover:not(:disabled) {
-  background: #d83d53;
+  background: #be304d;
 }
 .btn.primary svg {
   stroke-width: 2.1;
@@ -246,10 +252,10 @@ select:hover {
   width: 33px;
   height: 33px;
   border-radius: 8px;
-  color: #555551;
+  color: #435163;
 }
 .icon:hover {
-  background: #efefeb;
+  background: #eef2f5;
   color: var(--ink);
 }
 .link {
@@ -260,7 +266,7 @@ select:hover {
   white-space: nowrap;
 }
 .link:hover {
-  color: #cf3908;
+  color: #034738;
 }
 .red {
   color: #cc3754;
@@ -289,12 +295,12 @@ input:focus,
 textarea:focus,
 select:focus,
 .searchbox:focus-within {
-  border-color: #ff865c;
-  box-shadow: 0 0 0 3px #fff1ea;
+  border-color: #07816d;
+  box-shadow: 0 0 0 3px #e5f7ef;
 }
 input::placeholder,
 textarea::placeholder {
-  color: #878781;
+  color: #6b7480;
 }
 label {
   display: flex;
@@ -350,12 +356,12 @@ input[type="checkbox"] {
   padding: 14px var(--pad);
   align-items: center;
   font-size: 13px;
-  border-top: 1px solid #edede7;
+  border-top: 1px solid #edf0f3;
   gap: 12px;
-  color: #464642;
+  color: #465460;
 }
 .client-row {
-  grid-template-columns: 1.3fr 1fr 0.55fr 1fr 0.8fr 18px;
+  grid-template-columns: 1.4fr 1.18fr 1fr 0.85fr 1fr 0.8fr 16px;
 }
 .short .booking-row {
   grid-template-columns: 1.36fr 1.12fr 1fr 114px;
@@ -372,7 +378,7 @@ input[type="checkbox"] {
 }
 .booking-row b,
 .client-row b {
-  color: #21211e;
+  color: var(--ink);
   letter-spacing: -0.012em;
   font-weight: 550;
 }
@@ -380,14 +386,14 @@ button.booking-row:hover,
 button.client-row:hover,
 .history:hover,
 tr:hover td {
-  background: #fafaf7;
+  background: #f6f9fa;
 }
 .row-head,
 .short .row-head,
 th {
-  background: #f8f8f5;
+  background: #f7f9fa;
   padding-block: 11px;
-  color: #73736c;
+  color: #596778;
   font-weight: 500;
   font-size: 12px;
   line-height: 1.5;
@@ -415,7 +421,7 @@ th {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #81817c;
+  color: var(--muted);
   max-width: 100%;
   padding-right: 7px;
 }
@@ -466,13 +472,13 @@ main > .searchbox {
   gap: 5px;
 }
 .weekdays > * {
-  background: #f4f4f0;
+  background: var(--surface);
   padding: 8px 0;
   flex: 1;
   text-align: center;
   border-radius: 8px;
   font-size: 13px;
-  color: #777771;
+  color: var(--muted);
 }
 .weekdays .selected {
   color: var(--primary);
@@ -584,7 +590,7 @@ header .menu {
 }
 .menu button:not(.btn):hover,
 .search-results button:hover {
-  background: #f3f3ef;
+  background: var(--surface);
   color: var(--primary);
 }
 .period-menu {
@@ -705,8 +711,8 @@ dialog::backdrop {
 .notice,
 .error,
 .warning {
-  background: #f4f4f0;
-  color: #454540;
+  background: var(--surface);
+  color: #37495a;
   border-radius: 10px;
   padding: 13px 15px;
   font-size: 13px;
@@ -726,7 +732,7 @@ p.notice {
 }
 .error {
   background: #ffedf1;
-  color: #c7334e;
+  color: #ac253d;
 }
 .selector .menu {
   width: 100%;
@@ -782,4 +788,59 @@ body:has(dialog[open]) {
 .suggestions .btn {
   min-height: 30px;
   padding: 0 10px;
+}
+
+::selection {
+  background: #c9f0e2;
+  color: #144639;
+}
+.person {
+  min-width: 0;
+}
+.person b {
+  min-width: 0;
+}
+.pop:has(.menu) {
+  z-index: 13;
+}
+.menu {
+  overflow: auto;
+}
+.menu.above {
+  top: auto;
+  bottom: calc(100% + 7px);
+}
+.menu button[aria-pressed="true"] {
+  color: var(--primary);
+  background: var(--soft);
+}
+.loading .load-bar {
+  width: 136px;
+  height: 3px;
+  background: #d7e6e3;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.load-bar:before {
+  content: "";
+  display: block;
+  width: 60%;
+  height: 100%;
+  background: var(--signal);
+  animation: load 1s ease-in-out infinite alternate;
+}
+@keyframes load {
+  from {
+    transform: translateX(-20%);
+  }
+  to {
+    transform: translateX(90%);
+  }
+}
+.form-actions {
+  flex-wrap: wrap;
+}
+.modal-head,
+.modal-body {
+  --pad: 23px;
 }

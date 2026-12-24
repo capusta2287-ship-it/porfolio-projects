@@ -14,6 +14,7 @@ import {
   type BookingInput,
 } from "../shared/model.ts"
 import { series, summary, previous } from "../shared/stats.ts"
+import { financials, financialSeries, ledger } from "../shared/finance.ts"
 
 async function setup() {
   const db = connect(":memory:")
@@ -218,5 +219,122 @@ test("A cleared file stays empty on restart, custom services and shifts persist,
     db.close()
   } finally {
     rmSync(dir, { recursive: true })
+  }
+})
+
+test("Only fulfilled orders contribute to sales, on completion day, exactly once", async (t) => {
+  const app = await setup()
+  t.after(app.close)
+  const { send } = app
+  await send("demo", { action: "clear", confirm: true })
+  await send("clients", { ...contact, status: "vip" })
+  const clientId = app.data.clients[0].id
+  assert.equal(app.data.clients[0].status, "vip")
+  const to = businessDate(),
+    from = addDays(to, -1)
+  const order = {
+    clientId,
+    price: 3400,
+    title: "Набор",
+    created: from,
+    completed: null,
+    status: "processing",
+    notes: "Упаковать",
+  }
+  const done = { ...order, completed: to, status: "completed" }
+  await send("orders", { ...order, status: "unknown" }, 400)
+  await send("orders", { ...order, clientId: 99999 }, 404)
+  await send("orders", { ...order, status: "completed" }, 400)
+  await send("orders", { ...done, created: addDays(to, 1) }, 400)
+  await send("orders", { ...done, completed: addDays(to, 1) }, 400)
+  await send("orders", { ...done, completed: addDays(from, -1) }, 400)
+  await send("orders", { ...order, completed: to }, 400)
+  await send("orders", order)
+  const id = app.data.orders[0].id
+  const path = "orders/" + id
+  const total = () => financials(app.data, { from, to })
+  assert.equal(total().sales, 0)
+  await send(path, done)
+  assert.deepEqual(
+    financialSeries(app.data, { from, to }, 1).map((v) => [v.orders, v.sales]),
+    [
+      [1, 0],
+      [0, 3400],
+    ],
+  )
+  await send(path, { ...done, price: 4700 })
+  assert.equal(total().profit, 4700)
+  await send(path, order)
+  assert.equal(total().sales, 0)
+  await send(path, done)
+  await send("orders", order)
+  await send("clients/" + clientId, {}, 200, "DELETE")
+  assert.equal(total().sales, 3400)
+  assert.equal(app.data.orders[0].status, "cancelled")
+  assert.ok(app.data.orders.every((o) => o.clientId === null && !o.notes))
+  await send(path, order, 400)
+  assert.ok(!JSON.stringify(app.data.events).includes(contact.name))
+})
+
+test("Manual income and costs affect the ledger, not sales, and support corrections", async (t) => {
+  const app = await setup()
+  t.after(app.close)
+  const { send } = app
+  await send("demo", { action: "clear", confirm: true })
+  const date = businessDate(),
+    period = { from: date, to: date }
+  const total = () => financials(app.data, period)
+  const cost = { type: "expense", amount: 1100, title: "Крем", category: "Материалы", date }
+  for (const amount of [-1, 0, 1.1, 10000001, "1200"]) await send("entries", { ...cost, amount }, 400)
+  await send("entries", { ...cost, date: addDays(date, 1) }, 400)
+  await send("entries", cost)
+  const path = "entries/" + app.data.entries[0].id
+  assert.equal(total().profit, -1100)
+  await send("entries", { ...cost, type: "income", title: "Сдача места", amount: 1500 })
+  await send(path, { ...cost, amount: 900 })
+  assert.deepEqual(total(), {
+    date,
+    income: 1500,
+    expenses: 900,
+    profit: 600,
+    visits: 0,
+    sales: 0,
+    orderSales: 0,
+    orders: 0,
+  })
+  assert.equal(ledger(app.data, period).length, 2)
+  await send(path, {}, 412, "DELETE", app.data.revision - 1)
+  await send(path, { amount: 900 }, 400, "DELETE")
+  await send(path, {}, 200, "DELETE")
+  assert.equal(total().profit, 1500)
+  assert.equal(total().expenses, 0)
+})
+
+test("Old edited databases migrate once and retain profile, contacts, visits and settings", () => {
+  const dir = mkdtempSync("data-test-")
+  const file = join(dir, "database.sqlite")
+  let db = connect(file)
+  try {
+    const { revision } = loadData(db)
+    const prior = change(db, revision, "clients", contact)
+    db.exec(
+      "DROP TABLE orders; DROP TABLE entries; ALTER TABLE clients DROP COLUMN status; UPDATE config SET settings=json_remove(settings,'$.owner','$.notifyOrders')",
+    )
+    db.close()
+    db = connect(file)
+    const data = loadData(db)
+    assert.equal(data.clients[0].notes, contact.notes)
+    assert.deepEqual(data.bookings, prior.bookings)
+    assert.deepEqual(data.settings, prior.settings)
+    assert.equal(data.orders.length, 0)
+    assert.equal(data.entries.length, 0)
+    const settings = { ...data.settings, owner: "Имя владельца", notifyOrders: false }
+    const saved = change(db, data.revision, "settings", settings)
+    db.close()
+    db = connect(file)
+    assert.deepEqual(loadData(db), saved)
+  } finally {
+    db.close()
+    rmSync(dir, { recursive: true, force: true })
   }
 })

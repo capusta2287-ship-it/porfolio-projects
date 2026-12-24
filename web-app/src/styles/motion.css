@@ -59,17 +59,9 @@ dialog::backdrop,
 .shade {
   animation: fade 0.23s;
 }
-.demo-print {
-  transition: transform 0.4s var(--ease);
-  transform-origin: 90% 90%;
-}
-.demo:hover .demo-print {
-  transform: rotate(-9deg) scale(1.11);
-}
 nav a svg,
 .link svg,
 .appointment svg,
-.hero-label svg,
 .to-calendar svg,
 .status-card .icon svg {
   transition:
@@ -83,7 +75,6 @@ nav a:hover svg {
 .appointment:hover svg {
   transform: translateX(2px);
 }
-.hero-label:hover svg,
 .to-calendar:hover svg,
 .status-card .icon:hover svg {
   transform: translate(1px, -1px);
@@ -143,11 +134,8 @@ nav a:hover svg {
     animation: none !important;
     scroll-behavior: auto !important;
   }
-  .sculpture img,
   .catalog-item:hover,
-  .member:hover .monogram svg,
-  .service:hover .service-print,
-  .demo:hover .demo-print {
+  .service:hover .service-print {
     transform: none !important;
   }
 }

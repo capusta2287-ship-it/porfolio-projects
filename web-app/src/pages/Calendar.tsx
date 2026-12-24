@@ -77,7 +77,7 @@ export function Calendar() {
           key={b.id}
           className={"visit " + b.status + size}
           style={{ top: pixels(asMinutes(b.time)) + 1, height: visitHeight }}
-          aria-label={range + " · " + c + " · " + b.serviceName}
+          aria-description={b.serviceName}
           title={range + " · " + c + " · " + b.serviceName}
           onClick={() => open({ kind: "booking", item: b })}
         >

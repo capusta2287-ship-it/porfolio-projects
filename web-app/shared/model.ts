@@ -7,17 +7,23 @@ export const statusNames = {
 }
 export const days = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 export type Hours = { open: string; close: string; days: number[] }
-export type Settings = Hours & {
-  name: string
-  phone: string
-  email: string
-  address: string
-  step: number
-  view: "day" | "week"
-  compact: boolean
-}
+export type Settings = Hours &
+  typeof preferences & {
+    name: string
+    phone: string
+    email: string
+    address: string
+    step: number
+    view: "day" | "week"
+    compact: boolean
+  }
 export type Contact = { name: string; phone: string; email: string }
-export type Client = Contact & { id: number; notes: string; created: string }
+export type Client = Contact & {
+  id: number
+  notes: string
+  created: string
+  status: keyof typeof clientStates
+}
 export type Employee = Contact & Hours & { id: number; role: string; services: number[] }
 export type Service = {
   id: number
@@ -45,7 +51,16 @@ export type Booking = Omit<BookingInput, "clientId"> & {
 }
 export type EventItem = {
   id: number
-  kind: "clients" | "bookings" | "employees" | "services" | "settings" | "cancelled" | "completed"
+  kind:
+    | "orders"
+    | "finance"
+    | "clients"
+    | "bookings"
+    | "employees"
+    | "services"
+    | "settings"
+    | "cancelled"
+    | "completed"
   title: string
   detail: string
   at: number
@@ -59,6 +74,8 @@ export type Data = {
   employees: Employee[]
   bookings: Booking[]
   events: EventItem[]
+  orders: Order[]
+  entries: Entry[]
 }
 export type Period = { from: string; to: string }
 export const asMinutes = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3))
@@ -103,4 +120,39 @@ export function scheduleIssue(
       clock(asMinutes(conflict.time) + conflict.duration) +
       ". Выберите другое время."
     )
+}
+
+export const clientStates = { new: "Новый", regular: "Постоянный", vip: "VIP", inactive: "Неактивный" }
+export const orderStates = {
+  new: "Новый",
+  processing: "В работе",
+  completed: "Выполнен",
+  cancelled: "Отменён",
+}
+export type OrderState = keyof typeof orderStates
+export type OrderInput = {
+  clientId: number
+  title: string
+  price: number
+  status: OrderState
+  created: string
+  completed: string | null
+  notes: string
+}
+export type Order = Omit<OrderInput, "clientId"> & { id: number; clientId: number | null }
+export type EntryInput = {
+  type: "income" | "expense"
+  date: string
+  title: string
+  category: string
+  amount: number
+}
+export type Entry = EntryInput & { id: number }
+export const preferences = {
+  owner: "Алексей Волков",
+  ownerEmail: "owner@example.com",
+  ownerRole: "Владелец",
+  notifyBookings: true,
+  notifyOrders: true,
+  notifyFinance: true,
 }
