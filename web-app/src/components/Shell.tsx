@@ -18,12 +18,29 @@ import { alertsFor } from "./Alerts"
 import { Sign, Emblem } from "./Identity"
 import { Popover } from "./ui"
 
+// Embedded previews may deny storage. React state still works for the open tab.
+function loadPreference(key: string) {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function savePreference(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // Persistence is optional for sidebar layout and notification badges.
+  }
+}
+
 export function Shell({ page, children }: { page: Page; children: ReactNode }) {
   const { data, go, period, open } = useCRM()
   const { settings } = data
-  const [fold, collapse] = useState(localStorage.getItem("fold") === "1")
+  const [fold, collapse] = useState(() => loadPreference("fold") === "1")
   const [mobile, show] = useState(false)
-  const [read, seen] = useState(localStorage.getItem("read"))
+  const [read, seen] = useState(() => loadPreference("read"))
   const latest = alertsFor(data, period)
     .map((a) => a.id)
     .join(",")
@@ -123,7 +140,7 @@ export function Shell({ page, children }: { page: Page; children: ReactNode }) {
             title={fold ? "Развернуть меню" : "Свернуть меню"}
             onClick={() => {
               collapse(!fold)
-              localStorage.setItem("fold", fold ? "0" : "1")
+              savePreference("fold", fold ? "0" : "1")
             }}
           >
             {fold ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
@@ -179,7 +196,7 @@ export function Shell({ page, children }: { page: Page; children: ReactNode }) {
               aria-label="Уведомления"
               onClick={() => {
                 seen(latest)
-                localStorage.setItem("read", latest)
+                savePreference("read", latest)
                 open({ kind: "alerts" })
               }}
             >

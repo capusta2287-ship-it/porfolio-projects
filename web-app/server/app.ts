@@ -6,12 +6,23 @@ import { ZodError } from "zod"
 import { change, loadData } from "./database.ts"
 import { Problem } from "./validation.ts"
 
-export function appFor(db: DatabaseSync, production = true) {
+export function appFor(db: DatabaseSync, production = true, cloudPreview = false) {
   const app = express()
   app.disable("x-powered-by")
   app.use(
     helmet({
-      contentSecurityPolicy: production ? { directives: { "upgrade-insecure-requests": null } } : false,
+      contentSecurityPolicy: production
+        ? {
+            directives: {
+              "upgrade-insecure-requests": null,
+              "frame-ancestors": cloudPreview
+                ? ["'self'", "https://chatgpt.com", "https://codex.openai.com"]
+                : ["'self'"],
+            },
+          }
+        : false,
+      // CSP limits the preview to the trusted parent origins above.
+      xFrameOptions: cloudPreview && production ? false : { action: "sameorigin" },
       strictTransportSecurity: false,
     }),
   )
