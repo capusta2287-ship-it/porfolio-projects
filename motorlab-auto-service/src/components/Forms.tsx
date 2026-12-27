@@ -73,7 +73,7 @@ export function RequestForm({ service, close }: { service?: number, close?: () =
 
   return <form onSubmit={submit} noValidate>
     <h3>{booking ? 'Запись на сервис' : 'Задать вопрос'}</h3>
-    <p className="notice">Демонстрационная форма. Введите тестовые данные, они останутся в браузере до закрытия формы.</p>
+    <p className="notice">Демонстрационная форма. Проверим поля без отправки данных.</p>
     <div className="fields">
       <label>Имя<input {...field('name')} required autoComplete="given-name" placeholder="Алексей" maxLength={70} />{error('name')}</label>
       <label>Телефон<input {...field('phone')} type="tel" required autoComplete="tel" placeholder="+7 (000) 000-00-00" maxLength={25} />{error('phone')}</label>
@@ -90,7 +90,7 @@ export function RequestForm({ service, close }: { service?: number, close?: () =
         <textarea {...field('message')} rows={3} maxLength={800} required={!booking} placeholder={booking ? 'Что вас беспокоит?' : 'Чем мы можем помочь?'} />{error('message')}
       </label>
     </div>
-    <button className="btn" type="submit">{booking ? 'Оформить демозапись' : 'Отправить демовопрос'} <ArrowUpRight /></button>
+    <button className="btn" type="submit">{booking ? 'Проверить запись' : 'Проверить форму'} <ArrowUpRight /></button>
   </form>
 }
 

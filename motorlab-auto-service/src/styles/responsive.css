@@ -59,18 +59,11 @@
   .estimate p, .choices select { font-size: 15px }
   .bottom div > span { font-size: 13px }
 }
-@media (max-width: 760px) {
-  :root { --pad: 5vw; --space: 58px; --bar: 66px }
-  .bar { gap: 10px }
-  .btn.compact { height: 40px; font-size: 13px; gap: 6px; padding-inline: 12px }
-  .compact svg { width: 16px }
-  .logo { font-size: 18px; gap: 7px }
-  .logo img { width: 32px }
-  .menu-toggle { width: 34px }
+@media (max-width: 900px) {
   .hero-inner { min-height: 0 }
-  .hero { --photo: clamp(245px, 62vw, 390px) }
+  .hero { --photo: max(245px, 50vw) }
   .hero-art { inset: auto 0 0; height: var(--photo) }
-  .hero-art img { object-position: 44% 56% }
+  .hero-art img { object-position: 48% 56% }
   .hero-art::after { background: linear-gradient(to bottom,#f1f3f6, transparent 26%,transparent 73%, #060c187a) }
   .pitch { padding: 38px 0 0; margin: 0 0 calc(var(--photo) - 56px); width: 100% }
   h1 { font-size: clamp(36px, 11.6vw, 62px); line-height: 1.04 }
@@ -81,6 +74,21 @@
   .slide-row { height: 56px; padding-bottom: 14px }
   .hero .round { color: white; border-color: #ffffff99; background: #1319216b; backdrop-filter: blur(7px) }
   .hero .counter, .hero .counter b { color: white }
+}
+@media (min-width: 521px) and (max-width: 900px) {
+  .pitch { text-align: center }
+  .pitch .label, .hero-buttons { justify-content: center }
+  .lead { max-width: 26em; margin-inline: auto; font-size: 17px }
+  h1 { font-size: clamp(47px,7vw,61px) }
+}
+@media (max-width: 760px) {
+  :root { --pad: 5vw; --space: 58px; --bar: 66px }
+  .bar { gap: 10px }
+  .btn.compact { height: 40px; font-size: 13px; gap: 6px; padding-inline: 12px }
+  .compact svg { width: 16px }
+  .logo { font-size: 18px; gap: 7px }
+  .logo img { width: 32px }
+  .menu-toggle { width: 34px }
   .round { width: 41px; height: 41px }
   .track { width: 65px }
   .controls { gap: 8px }

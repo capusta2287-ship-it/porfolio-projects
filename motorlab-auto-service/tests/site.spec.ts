@@ -17,6 +17,10 @@ for (const width of [1440, 768, 375]) {
       }))
     })
     await page.screenshot({path: testInfo.outputPath(width + '.jpg'), quality: 87, fullPage: true})
+    const capture = (name: string) => page.screenshot({
+      path: testInfo.outputPath('review-' + width + '-' + name + '.jpg'), quality: 92,
+    })
+    await capture('home')
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     expect(await overflow()).toBe(0)
     await expect(page.locator('.catalog article')).toHaveCount(8)
@@ -25,6 +29,7 @@ for (const width of [1440, 768, 375]) {
     await page.getByText('Записаться на диагностику', {exact: true}).click()
     const dialog = page.getByRole('dialog')
     await expect(dialog.locator('select')).toHaveValue('0')
+    await capture('form')
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
     if (width < 991) {
@@ -112,6 +117,7 @@ test('Responsive layout, motion and keyboard interaction', async ({page}) => {
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('.catalog button').first()).toBeFocused()
 })
 
 test('All service estimates and transfer to the booking form', async ({page}) => {

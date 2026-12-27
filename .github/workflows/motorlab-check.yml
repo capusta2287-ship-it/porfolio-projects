@@ -18,12 +18,18 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - name: Verify development server
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 5173 --strictPort &
+          dev=$!
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:5173/ | grep MOTORLAB
+          kill "$dev"
+      - run: npx playwright install chromium
       - run: npm run test:e2e
       - name: Review screenshots
         if: always()
         run: |
-          for f in test-results/*/[0-9]*.jpg; do
+          for f in test-results/*/review-*.jpg; do
             test -f "$f" || continue
             echo "BEGINFILE $f"
             base64 -w 2000 "$f"

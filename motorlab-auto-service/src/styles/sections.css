@@ -6,7 +6,7 @@
 .catalog article { position: relative; display: flex; flex-direction: column; align-items: flex-start; background: var(--paper); border-radius: 12px; padding: 26px; min-height: 295px; isolation: isolate; transition: background .3s }
 .catalog article:hover { background: #eaf0fb }
 .catalog h3 { font-size: clamp(21px,1.66vw,28px); line-height: 1.15; min-height: 2.3em; text-wrap: balance }
-.catalog p { margin-block: 12px 30px; color: var(--muted); line-height: 1.45; font-size: 15px; max-width: 29ch }
+.catalog p { margin-block: 12px 36px; color: var(--muted); line-height: 1.45; font-size: 15px; max-width: 29ch }
 .catalog img { position: absolute; width: 42%; height: 41%; object-fit: contain; right: 3%; bottom: 4%; mix-blend-mode: multiply; z-index: -1; transition: transform .45s }
 .catalog article:hover img { transform: translate(-4px,-3px) scale(1.05) }
 .price { margin-top: auto; font-size: 19px; font-weight: 750 }
