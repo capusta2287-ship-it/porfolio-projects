@@ -1,0 +1,108 @@
+#services { padding-top: clamp(52px, 4.65vw, 82px) }
+.section-head { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 36px }
+.text-link { color: var(--blue); gap: 10px; padding-block: 10px }
+.text-link:hover { color: var(--ink) }
+.catalog { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px }
+.catalog article { position: relative; display: flex; flex-direction: column; align-items: flex-start; background: var(--paper); border-radius: 12px; padding: 26px; min-height: 295px; isolation: isolate; transition: background .3s }
+.catalog article:hover { background: #eaf0fb }
+.catalog h3 { font-size: clamp(21px,1.66vw,28px); line-height: 1.15; min-height: 2.3em; text-wrap: balance }
+.catalog p { margin-block: 12px 30px; color: var(--muted); line-height: 1.45; font-size: 15px; max-width: 29ch }
+.catalog img { position: absolute; width: 42%; height: 41%; object-fit: contain; right: 3%; bottom: 4%; mix-blend-mode: multiply; z-index: -1; transition: transform .45s }
+.catalog article:hover img { transform: translate(-4px,-3px) scale(1.05) }
+.price { margin-top: auto; font-size: 19px; font-weight: 750 }
+.catalog button { gap: 5px; font-size: 14px; padding-block: 12px; margin-bottom: -10px; color: var(--blue) }
+.catalog button svg { width: 17px; height: 17px; transition: transform .2s }
+.catalog button::after { position: absolute; inset: 0; content: ''; border-radius: 12px }
+.catalog button:hover { color: var(--ink) }
+#calculator .split { align-items: center }
+.choices { margin-top: 32px; display: grid; gap: 18px }
+label { font-weight: 650; font-size: 14px; display: block; position: relative; min-width: 0 }
+input, textarea, select {
+  display: block; padding: 13px 15px; border: 1px solid var(--line); background: white; border-radius: 6px; font-size: 16px; font-weight: 500;
+  margin-top: 8px; width: 100%; min-width: 0; line-height: 1.45; transition: border-color .2s;
+}
+input, select { height: 52px }
+textarea { resize: vertical }
+input:hover, textarea:hover, select:hover { border-color: #9da8ba }
+.dark :is(input, textarea, select) { color: white; background: #232a34; color-scheme: dark }
+.dark ::placeholder { color: #a4afbf }
+.choices select { cursor: pointer; appearance: none; padding-right: 42px; height: 58px }
+.choices svg { position: absolute; right: 18px; bottom: 17px; pointer-events: none }
+.estimate { padding-left: 13%; border-left: 1px solid var(--line) }
+.estimate output { display: block; font-size: clamp(42px,4.6vw,78px); line-height: 1.15; letter-spacing: -.05em; margin: 10px 0 16px }
+.estimate strong { display: inline-block; animation: rise .32s ease-out }
+.estimate p, .estimate small, .notice, .body-copy, .process p, .fold p, .reviews p, .success p { color: var(--muted); line-height: 1.6 }
+.estimate .btn { margin: 28px 0 18px }
+.estimate small { display: block; max-width: 435px }
+.body-copy { font-size: 19px; margin-top: 28px }
+.benefits { align-self: center }
+.benefits ul { margin-top: 24px; display: grid; gap: 15px }
+.benefits li, address p { display: flex; gap: 13px; align-items: flex-start; font-size: 17px }
+.benefits svg, address svg { color: var(--blue); width: 21px }
+.process { margin-top: 70px }
+.process ol { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); margin-top: 38px; border-top: 1px solid var(--line) }
+.process li { padding: 28px 20px 0 0; position: relative }
+.process li::before { content: ''; background: var(--blue); position: absolute; left: 0; top: -4px; width: 8px; height: 8px }
+.process span { color: var(--blue); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums }
+.process h4 { margin: 13px 0 10px }
+.process p { font-size: 15px }
+.equipment, .reviews { background: var(--paper); padding-block: calc(var(--space) * .8) }
+.gear-photo { position: relative; min-height: 425px; animation: fade .3s }
+.gear-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 10px }
+.gear-list { align-self: center }
+.gear-list h2 { margin-bottom: 28px }
+.faq button, .gear-list button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 20px; letter-spacing: -.025em; font-weight: 700; line-height: 1.35; padding: 22px 0; border-top: 1px solid #cdd3db }
+.faq button:hover, .gear-list button:hover, button[aria-expanded=true] { color: var(--blue) }
+.gear-list button[aria-disabled=true] { cursor: default }
+.gear-list svg, .faq svg { transition: transform .3s }
+.gear-list [aria-expanded=true] svg, .faq [aria-expanded=true] svg { transform: rotate(45deg) }
+.fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .35s ease, opacity .3s }
+.fold[aria-hidden=true] { grid-template-rows: 0fr; opacity: 0 }
+.fold > div { overflow: hidden }
+.fold p { padding: 0 24px 24px 0; max-width: 60ch }
+.gallery { display: grid; gap: 14px; grid-template-columns: 2fr 1fr 1fr }
+.gallery button { overflow: hidden; border-radius: 8px; aspect-ratio: 1.45; position: relative; width: 100%; background: var(--paper) }
+.gallery button:first-child { grid-row: span 2; aspect-ratio: auto }
+.gallery img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s }
+.gallery span { position: absolute; right: 15px; bottom: 15px; color: white; background: #14192070; padding: 10px; border-radius: 50%; display: flex }
+.gallery svg { width: 17px; height: 17px }
+.gallery button:hover img { transform: scale(1.05) }
+.reviews p { max-width: 350px; margin-top: 18px }
+blockquote { font-weight: 600; font-size: clamp(20px,1.8vw,30px); line-height: 1.46; letter-spacing: -.03em; animation: rise .34s }
+blockquote footer { margin-block: 24px 32px; font-size: 17px; font-weight: 750 }
+blockquote span { color: var(--muted); font-weight: 500 }
+.faq, .reviews .split { grid-template-columns: 33% minmax(0,1fr) }
+.faq > div:last-child { border-bottom: 1px solid #cdd3db }
+address { display: grid; gap: 16px; margin-block: 32px; font-style: normal }
+.map { position: relative; display: block; width: 100%; height: 185px; border-radius: 8px; overflow: hidden; background: #252a33 }
+.map > svg { position: absolute; width: 100%; height: 100%; inset: 0; transition: transform .4s }
+.map:hover > svg { transform: scale(1.08) }
+.map span, .map small { display: flex; align-items: center; position: absolute; left: 20px; gap: 10px }
+.map span { top: 20px; padding: 10px 14px; border-radius: 5px; background: #1056f8; font-weight: 700 }
+.map span svg { width: 18px }
+.map small { bottom: 12px; color: #d3dae4 }
+.notice { font-size: 15px; margin-top: 14px }
+.fields { margin: 24px 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px }
+.full { grid-column: 1/-1 }
+[aria-invalid=true] { border-color: #e74747 }
+[role=alert] { display: block; color: #ae2418; font-size: 13px; margin-top: 6px }
+.dark [role=alert] { color: #ffaba2 }
+.success { display: grid; justify-items: start; gap: 18px; align-content: center }
+.success > svg { color: var(--blue) }
+.bottom { border-top: 1px solid var(--line) }
+.bottom > div { display: flex; align-items: center; gap: 24px; padding-block: 30px; justify-content: space-between }
+.bottom div > span { color: var(--muted); font-size: 14px }
+.bottom a.logo { font-weight: 800 }
+dialog { width: min(94vw,640px); border: none; border-radius: 14px; padding: 0; color: var(--ink); max-height: 94dvh; overscroll-behavior: contain }
+dialog[open] { animation: rise .3s }
+dialog::backdrop { background: #080f1ac9; backdrop-filter: blur(7px); animation: fade .25s }
+.modal-body { padding: 40px }
+.modal-body h3 { padding-right: 48px }
+.dismiss { position: absolute; right: 21px; top: 23px; z-index: 1 }
+.lightbox { width: min(96vw, 1360px); max-width: none; color: white; background: transparent }
+.lightbox::backdrop { background: #0c1119f7 }
+.lightbox .modal-body { padding: 0; display: flex; flex-direction: column; align-items: center; gap: 16px }
+.lightbox img { height: min(68dvh,72vw); width: 100%; object-fit: contain; animation: fade .36s }
+.lightbox figure { width: 100%; text-align: center }
+.lightbox figcaption { margin-top: 18px }
+.lightbox .counter, .lightbox b { color: white }

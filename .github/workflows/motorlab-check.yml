@@ -12,16 +12,19 @@ jobs:
       run:
         working-directory: motorlab-auto-service
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - run: npm install --package-lock-only
-      - run: npm install --no-save --package-lock=false sharp@0.34.3
-      - run: node scripts/media.mjs
-      - name: Review optimized files
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Review screenshots
+        if: always()
         run: |
-          for f in public/media/*.webp package-lock.json; do
+          for f in test-results/*/[0-9]*.jpg; do
+            test -f "$f" || continue
             echo "BEGINFILE $f"
             base64 -w 2000 "$f"
             echo "ENDFILE"

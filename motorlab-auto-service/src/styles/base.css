@@ -1,0 +1,87 @@
+* { box-sizing: border-box }
+:root {
+  --ink: #141920;
+  --blue: #1056f8;
+  --muted: #565f6d;
+  --line: #dce0e6;
+  --paper: #f3f5f8;
+  --pad: clamp(24px, 5.55vw, 106px);
+  --space: clamp(70px, 7.5vw, 120px);
+  --bar: 84px;
+  color: var(--ink);
+  font: 500 16px/1.5 'Manrope Variable', Arial, sans-serif;
+  letter-spacing: -.015em;
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--bar);
+  -webkit-font-smoothing: antialiased;
+}
+body, h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin: 0 }
+body:has(dialog[open]) { overflow: hidden }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit }
+a, button { -webkit-tap-highlight-color: transparent; transition: background .22s, color .22s, border-color .22s, transform .22s }
+button { padding: 0; border: 0; cursor: pointer; background: transparent; text-align: inherit }
+a { color: inherit; text-decoration: none }
+:focus-visible { outline: 3px solid #639fff; outline-offset: 4px }
+svg { flex-shrink: 0; stroke-width: 1.8 }
+img { display: block; max-width: 100% }
+ol, ul { list-style: none; padding: 0 }
+h1, h2, h3, h4 { line-height: 1.1; font-weight: 750; letter-spacing: -.05em }
+h2 { font-size: clamp(40px, 3.9vw, 66px) }
+h3 { font-size: clamp(25px, 2.2vw, 36px); letter-spacing: -.04em }
+h4 { font-size: 20px; letter-spacing: -.03em }
+.sr, .skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+.skip:focus { position: fixed; z-index: 20; background: white; padding: 18px }
+.container { width: min(100% - var(--pad) * 2, 1480px); margin-inline: auto }
+.block { padding-block: var(--space) }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8% }
+.dark { background: #161b23; color: white; --muted: #b6becb; --line: #414956; --blue: #357aff }
+.label { display: flex; align-items: center; gap: 13px; font-size: 13px; line-height: 1.35; letter-spacing: .095em; text-transform: uppercase; font-weight: 800; margin-bottom: 24px }
+.label::before { content: ''; width: 24px; height: 14px; transform: skewX(-24deg); margin-left: 3px; background: repeating-linear-gradient(90deg, var(--blue) 0 5px,transparent 5px 9px) }
+.btn, .text-link, .round, .catalog button, .bottom a, .menu-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-weight: 700;
+}
+.btn { border: 1px solid transparent; background: #1056f8; padding: 0 25px; height: 58px; border-radius: 8px; color: white; font-size: 16px; gap: 18px }
+.btn svg, .text-link svg, .round svg, .bottom a svg { width: 20px; height: 20px; transition: transform .24s }
+.btn:hover { background: #003fd4 }
+.btn:hover svg, .text-link:hover svg:last-child, .catalog button:hover svg { transform: translate(2px, -2px) }
+.btn:active, .round:active { transform: scale(.96) }
+.btn.outline { background: #ffffff24; color: var(--ink); border-color: #b0b6c0 }
+.btn.outline:hover { background: white; border-color: var(--ink) }
+.btn.outline:hover svg { transform: translateY(3px) }
+.btn.compact { height: 46px; font-size: 15px; padding-inline: 20px; gap: 14px }
+.round { width: 46px; height: 46px; border-radius: 50%; border: 1px solid #bdc3cc; background: transparent }
+.round:hover { background: var(--ink); border-color: var(--ink); color: white }
+.controls { display: flex; align-items: center; gap: 10px }
+.counter { margin-left: 15px; display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 650; color: #606976; font-variant-numeric: tabular-nums }
+.counter b { color: var(--ink); font-weight: 800 }
+.track { width: 96px; height: 2px; background: #cdd1d7 }
+.track i { display: block; height: 100%; background: var(--blue); transition: width .4s }
+header { position: sticky; top: 0; background: white; border-bottom: 1px solid #e6e9ec; z-index: 10 }
+.bar, .actions, .hours, nav, .logo { display: flex; align-items: center }
+.bar { justify-content: space-between; height: calc(var(--bar) - 1px); gap: 24px }
+.logo { display: inline-flex; gap: 10px; color: inherit; font: 1000 25px/1 'Manrope Variable',Arial,sans-serif; letter-spacing: -.065em }
+.logo span { display: inline-block; transform: skew(-10deg) scaleX(1.055); transform-origin: left; margin-right: 8px; -webkit-text-stroke: 1px currentColor }
+.logo img { width: 43px; height: auto }
+nav { gap: clamp(16px, 2.05vw, 36px); font-weight: 650; font-size: 15px }
+nav a:hover, .bottom a:hover { color: var(--blue) }
+.hours { gap: 8px; font-size: 14px; font-weight: 600 }
+.hours svg { color: var(--blue) }
+.actions { gap: clamp(16px, 2.15vw, 36px) }
+.menu-toggle { display: none }
+.hero { position: relative; overflow: hidden; background: #f1f3f6; isolation: isolate }
+.hero-inner { position: relative; min-height: clamp(584px, 43.5vw, 750px); display: flex; flex-direction: column }
+.hero-art { position: absolute; inset: 0 0 0 35%; z-index: -1; animation: fade .55s both }
+.hero-art img { width: 100%; height: 100%; object-fit: cover; object-position: 25% 52% }
+.hero-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,#f1f3f6 0%,rgba(241,243,246,.92) 6%,rgba(241,243,246,.56) 17%,rgba(241,243,246,0) 33%) }
+.pitch { margin-block: auto; padding: 64px 0 42px; width: max-content; max-width: 100% }
+.pitch .label { margin-bottom: 23px }
+h1 { font-size: clamp(66px, 5.8vw, 99px); line-height: 1.025; font-weight: 800; letter-spacing: -.062em; margin-left: -.047em }
+h1 span { color: var(--blue) }
+.lead { color: #4a5260; font-size: clamp(18px, 1.39vw, 23px); line-height: 1.5; margin-top: 25px; max-width: 25em; font-weight: 550; letter-spacing: -.017em }
+.hero-buttons { display: flex; gap: 14px; margin-top: 35px }
+.slide-row { display: flex; align-items: center; justify-content: space-between; padding-bottom: 38px }
+.expand, .lightbox .round { color: white; background: #171d253b; border-color: #ffffff8f; backdrop-filter: blur(12px) }
+.expand:hover, .lightbox .round:hover { background: white; color: var(--ink) }
+@keyframes fade { from { opacity: .25 } to { opacity: 1 } }
+@keyframes rise { from { opacity: .1; transform: translateY(15px) } to { opacity: 1; transform: translateY(0) } }
+.appear { animation: rise .55s cubic-bezier(.2,.7,.25,1) }
