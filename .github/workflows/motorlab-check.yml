@@ -1,0 +1,20 @@
+name: MOTORLAB checks
+on:
+  push:
+    branches: [feature/motorlab-auto-service]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: motorlab-auto-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run media && du -h public/media/*
