@@ -138,6 +138,11 @@
   .process li::before { top: 7px; left: -4px }
   .process h4 { display: inline; margin-left: 12px; font-size: 19px }
   .process p { margin-top: 8px; font-size: 16px }
+  .modal-body .fields { margin: 16px 0; gap: 10px }
+  .modal-body .notice { margin-top: 10px; font-size: 14px }
+  .modal-body :is(input, select, textarea) { height: 45px; margin-top: 4px; padding: 9px 12px }
+  .modal-body textarea { height: 67px }
+  .modal-body form .btn { height: 50px }
   .modal-body form .btn, #contacts form .btn { width: 100% }
 }
 @media (max-width: 359px) {

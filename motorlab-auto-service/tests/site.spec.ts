@@ -30,6 +30,7 @@ for (const width of [1440, 768, 375]) {
     const dialog = page.getByRole('dialog')
     await expect(dialog.locator('select')).toHaveValue('0')
     await capture('form')
+    await expect(dialog.locator('button[type=submit]')).toBeInViewport({ratio: 1})
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
     if (width < 991) {
