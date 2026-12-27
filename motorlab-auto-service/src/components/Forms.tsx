@@ -54,6 +54,9 @@ export function RequestForm({ service, close }: { service?: number, close?: () =
   function field(name: string) {
     return {
       name,
+      onChange: () => {
+        if (errors[name]) setErrors({ ...errors, [name]: '' })
+      },
       'aria-invalid': Boolean(errors[name]),
       'aria-describedby': errors[name] ? prefix + name : undefined,
     }
@@ -68,10 +71,7 @@ export function RequestForm({ service, close }: { service?: number, close?: () =
     <button className="btn" onClick={close ?? (() => setComplete(false))}>{booking ? 'Готово' : 'Задать другой вопрос'}</button>
   </div>
 
-  return <form onSubmit={submit} noValidate onChange={event => {
-    const { name } = event.target as HTMLInputElement
-    if (errors[name]) setErrors({ ...errors, [name]: '' })
-  }}>
+  return <form onSubmit={submit} noValidate>
     <h3>{booking ? 'Запись на сервис' : 'Задать вопрос'}</h3>
     <p className="notice">Демонстрационная форма. Введите тестовые данные, они останутся в браузере до закрытия формы.</p>
     <div className="fields">

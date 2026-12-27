@@ -21,8 +21,8 @@ export const categories = [
   { title: 'Минивэн', factor: 1.2 },
 ]
 
-const formatter = new Intl.NumberFormat('ru-RU')
-export const rubles = (value: number) => formatter.format(Math.round(value)).replace(/(\d)(?=(\d{3})+$)/g, '$1\u00a0') + '\u00a0₽'
+const formatter = new Intl.NumberFormat('ru-RU', { useGrouping: true })
+export const rubles = (value: number) => formatter.format(Math.round(value)).replace(/^(\d)(\d{3})$/, '$1\u00a0$2') + '\u00a0₽'
 
 export const photos = [
   ['hero', 'Спорткар в зоне обслуживания'],
