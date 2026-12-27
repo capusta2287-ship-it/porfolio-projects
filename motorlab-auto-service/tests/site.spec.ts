@@ -84,3 +84,48 @@ for (const width of [1440, 768, 375]) {
     expect(errors).toEqual([])
   })
 }
+
+test('Responsive layout, motion and keyboard interaction', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'no-preference'})
+  await page.goto('/')
+  await page.locator('h1').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  for (const width of [320, 360, 375, 414, 521, 680, 760, 768, 834, 990, 991, 1024, 1161, 1280, 1341, 1440, 1920]) {
+    await page.setViewportSize({width, height: 850})
+    const issues = await page.evaluate(() => {
+      const bad: string[] = []
+      const elements = document.querySelectorAll<HTMLElement>('.bar, nav, .pitch, .catalog article, h1, h2, h3, .btn, .fields, .process li, .map')
+      for (const el of elements) {
+        const rect = el.getBoundingClientRect()
+        if (el.scrollWidth > el.clientWidth + 2 || rect.right > innerWidth + 1 || rect.left < -1) bad.push(el.className || el.tagName)
+      }
+      if (document.documentElement.scrollWidth > innerWidth) bad.push('page')
+      return bad
+    })
+    expect.soft(issues, 'width ' + width).toEqual([])
+  }
+  await page.locator('.hero-buttons a').click()
+  await expect(page).toHaveURL(/#services$/)
+  await expect(page.locator('#services h2')).toBeInViewport()
+  await page.locator('.catalog button').first().focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('All service estimates and transfer to the booking form', async ({page}) => {
+  await page.goto('/')
+  const calculator = page.locator('#calculator')
+  const prices = [1800, 5500, 2200, 2500, 1500, 6500, 2800, 2000]
+  for (const [car, factor] of [1, 1.15, 1.3, 1.2].entries()) {
+    await calculator.locator('select').first().selectOption(String(car))
+    for (const [option, base] of prices.entries()) {
+      await calculator.locator('select').last().selectOption(String(option))
+      const result = await calculator.locator('output').innerText()
+      expect(Number(result.replace(/\D/g, ''))).toBe(Math.round(base * factor))
+    }
+  }
+  await calculator.getByRole('button').click()
+  await expect(page.locator('dialog select')).toHaveValue('7')
+})
