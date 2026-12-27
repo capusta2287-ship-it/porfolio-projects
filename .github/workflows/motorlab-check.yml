@@ -16,5 +16,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npm run media && du -h public/media/*
+      - run: npm install --package-lock-only
+      - run: npm install --no-save --package-lock=false sharp@0.34.3
+      - run: node scripts/media.mjs
+      - name: Review optimized files
+        run: |
+          for f in public/media/*.webp package-lock.json; do
+            echo "BEGINFILE $f"
+            base64 -w 2000 "$f"
+            echo "ENDFILE"
+          done

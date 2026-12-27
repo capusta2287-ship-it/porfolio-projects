@@ -7,11 +7,9 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "media": "node scripts/media.mjs",
-    "predev": "npm run media",
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && npm run media && vite build",
+    "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "test:e2e": "playwright test"
   },
@@ -26,7 +24,6 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^5.0.0",
-    "sharp": "^0.34.3",
     "typescript": "~5.9.2",
     "vite": "^7.1.5"
   }
